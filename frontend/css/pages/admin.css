@@ -1,0 +1,588 @@
+/* =========================================
+   FILE: css/pages/admin.css
+   MÔ TẢ: CSS CỤ THỂ CHO CÁC TRANG ADMIN - ĐỒNG BỘ VỚI HỆ THỐNG
+========================================= */
+
+/* CSS Variables - Inherit from admin-style.css */
+:root {
+    --primary-color: #003478;
+    --primary-dark: #002c60;
+    --accent-color: #f39c12;
+    --accent-dark: #e87e0a;
+    --text-dark: #1e293b;
+    --text-light: #4a5568;
+    --text-muted: #718096;
+    --bg-light: #f8fafc;
+    --bg-lighter: #f4f7f6;
+    --bg-light-hover: #e8f1f8;
+    --border-color: #e2e8f0;
+    --border-light: #edf2f7;
+    --success-color: #27ae60;
+    --success-dark: #229954;
+    --danger-color: #e74c3c;
+    --danger-dark: #c0392b;
+    --status-active-bg: #def7ec;
+    --status-active-color: #03543f;
+    --font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 52, 120, 0.08);
+    --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+}
+
+/* Admin Tabs */
+.admin-tabs {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.admin-tabs .tab-item {
+    text-decoration: none;
+    color: var(--text-muted);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-family: var(--font-family);
+    border: 1px solid transparent;
+}
+
+.admin-tabs .tab-item:hover {
+    background: var(--bg-light-hover);
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.admin-tabs .tab-item.active {
+    background: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 52, 120, 0.25);
+    border-color: var(--primary-dark);
+}
+
+/* Search Container */
+.search-container {
+    position: relative;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+.search-container input {
+    width: 100%;
+    padding: 14px 15px 14px 45px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    font-family: var(--font-family);
+}
+
+.search-container input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 52, 120, 0.1);
+}
+
+.search-container i {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color);
+}
+
+#adminSearchResults {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+}
+
+/* Button Styles */
+.btn-add {
+    background: var(--success-color);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-family);
+    font-size: 15px;
+    box-shadow: 0 4px 6px rgba(39, 174, 96, 0.15);
+}
+
+/* Container cho nhóm các nút hành động phía bên phải header */
+.header-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.btn-save-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #e2e8f0;
+    color: #94a3b8;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: not-allowed;
+    font-weight: 700;
+    transition: 0.3s;
+    box-shadow: none;
+    opacity: 0.7;
+}
+
+.btn-save-all #change-count {
+    background: #e74c3c;
+    color: white;
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 11px;
+    margin-left: 5px;
+}
+
+.btn-save-all.has-changes {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+    cursor: pointer;
+    opacity: 1;
+    box-shadow: 0 4px 12px rgba(0, 52, 120, 0.25);
+}
+
+.btn-save-all.has-changes:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 52, 120, 0.3);
+}
+
+.btn-add:hover {
+    background: var(--success-dark);
+    box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Table Styles - Duplicate from admin-style.css for specificity */
+.table-responsive {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    background-color: white;
+    font-family: var(--font-family);
+}
+
+.admin-table th {
+    background: var(--primary-color);
+    color: #ffffff;
+    text-align: left;
+    padding: 18px 20px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.admin-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-dark);
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tr:hover {
+    background-color: var(--bg-light);
+    transition: background-color 0.2s ease;
+}
+
+.btn-edit {
+    background: var(--primary-color);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-edit:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 8px rgba(0, 52, 120, 0.2);
+}
+
+.td-desc {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Modal Styles */
+.admin-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 52, 120, 0.4);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    max-width: 90%;
+    font-family: var(--font-family);
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    color: var(--primary-color);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: var(--text-dark);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-family: var(--font-family);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-family: var(--font-family);
+    font-size: 14px;
+    color: var(--text-dark);
+    background: white;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 52, 120, 0.1);
+    background: white;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Status Select */
+.status-select {
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    width: 100%;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%234A5568' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 30px;
+    font-family: var(--font-family);
+}
+
+.status-select.active {
+    background-color: var(--status-active-bg);
+    color: var(--status-active-color);
+    border-color: #84e1bc;
+}
+
+.status-select.hidden {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+.status-select:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+    border-color: var(--accent-color);
+}
+
+/* Modal Actions */
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.modal-actions button {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: var(--font-family);
+    font-size: 14px;
+}
+
+.modal-actions button[type="submit"] {
+    background: var(--primary-color);
+    color: white;
+}
+
+.modal-actions button[type="submit"]:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 8px rgba(0, 52, 120, 0.2);
+    transform: translateY(-2px);
+}
+
+.modal-actions button[type="button"]:not([onclick="deleteActivity()"]) {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    color: var(--text-dark);
+}
+
+.modal-actions button[type="button"]:not([onclick="deleteActivity()"]):hover {
+    background: var(--bg-lighter);
+    border-color: var(--border-light);
+}
+
+#btn-delete-activity {
+    background: var(--danger-color);
+    color: white;
+    margin-right: auto !important;
+    box-shadow: 0 4px 6px rgba(231, 76, 60, 0.15);
+}
+
+#btn-delete-activity:hover {
+    background: var(--danger-dark);
+    box-shadow: 0 6px 12px rgba(231, 76, 60, 0.25);
+    transform: translateY(-2px);
+}
+
+/* Batch Change List Styles */
+.btn-remove-change {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #a0aec0;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s;
+}
+
+.btn-remove-change:hover {
+    color: var(--danger-color);
+}
+
+.change-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-light);
+}
+
+/* Image Drop Zone */
+#image-drop-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-lighter);
+    transition: all 0.3s ease;
+}
+
+#image-drop-zone:hover {
+    border-color: var(--primary-color);
+    background: var(--bg-light);
+}
+
+#image-drop-zone i {
+    font-size: 24px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: block;
+}
+
+#image-drop-zone p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+#image-preview-container {
+    margin-top: 10px;
+    display: none;
+    position: relative;
+    text-align: center;
+}
+
+#image-preview-container img {
+    max-width: 100%;
+    max-height: 150px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN - ADMIN PAGES (Tablet)
+===================================================== */
+@media (max-width: 992px) {
+    .admin-tabs {
+        gap: 10px;
+    }
+
+    .admin-tabs .tab-item {
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+
+    .modal-content {
+        width: 90%;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN - ADMIN PAGES (Mobile)
+===================================================== */
+@media (max-width: 768px) {
+    .admin-tabs {
+        gap: 8px;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+    }
+
+    .admin-tabs .tab-item {
+        padding: 8px 12px;
+        font-size: 11px;
+        gap: 6px;
+    }
+
+    .search-container {
+        max-width: 100%;
+    }
+
+    .btn-add {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 15px;
+    }
+
+    .admin-table {
+        font-size: 13px;
+    }
+
+    .admin-table th {
+        padding: 12px 10px;
+        font-size: 11px;
+    }
+
+    .admin-table td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+        max-width: 500px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .modal-actions button {
+        padding: 12px 15px;
+        width: 100%;
+    }
+
+    #btn-delete-activity {
+        margin-right: 0 !important;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px;
+        font-size: 16px;
+    }
+}

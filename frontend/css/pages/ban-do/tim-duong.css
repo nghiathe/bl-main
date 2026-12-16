@@ -1,0 +1,1513 @@
+/* =========================================
+   FILE: css/tim-duong.css
+   MÔ TẢ: Ép sát nội dung lên trên, dàn ngang khu vực tìm kiếm
+========================================= */
+
+.container {
+    width: 100%;
+    max-width: none;
+    padding: 0 15px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* 1. KÉO SÁT LÊN TRÊN CÙNG */
+.main-content-wrapper {
+    text-align: center;
+    padding-top: 5px !important;
+    padding-bottom: 20px;
+}
+
+.page-title {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    font-size: 22px;
+    color: #003478;
+    text-transform: uppercase;
+    font-weight: 800;
+    /* Chuẩn hệ thống */
+}
+
+/* =========================================
+   2. KHU VỰC CHỌN ĐIỂM (DÀN HÀNG NGANG CHUẨN)
+========================================= */
+.controls {
+    margin: 0 auto 15px auto;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.controls button {
+    padding: 10px 20px;
+    font-size: 15px;
+    border-radius: 5px;
+    background: #003478;
+    /* Chuyển xanh lá thành xanh dương hệ thống */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+    height: 42px;
+    transition: 0.3s;
+}
+
+.controls button:hover {
+    background: #f39c12;
+}
+
+/* CSS CHO THANH TÌM KIẾM TÙY CHỈNH (CUSTOM DROPDOWN) NẰM NGANG */
+.custom-dropdown {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    font-family: inherit;
+    margin-bottom: 0;
+}
+
+.dropdown-header {
+    padding: 10px 15px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #444;
+    height: 42px;
+    box-sizing: border-box;
+}
+
+.dropdown-header::after {
+    content: "▼";
+    font-size: 10px;
+    color: #888;
+}
+
+/* Bảng danh sách xổ xuống */
+.dropdown-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: 450px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 999;
+    margin: 4px 0 0 0;
+    padding: 0;
+    list-style: none;
+    box-shadow: 0 4px 15px rgba(0, 52, 120, 0.1);
+    text-align: left;
+}
+
+.dropdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    border-bottom: 1px solid #eee;
+}
+
+.item-name {
+    flex-grow: 1;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: 500;
+    color: #333;
+    transition: 0.2s;
+}
+
+.item-name:hover {
+    background-color: #f4f7f6;
+    color: #f39c12;
+    /* Cam hệ thống */
+}
+
+.toggle-arrow {
+    padding: 10px 15px;
+    cursor: pointer;
+    color: #888;
+    border-left: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    background: #fdfdfd;
+}
+
+.toggle-arrow:hover {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+/* NÚT ĐỔI VỊ TRÍ (SWAP) */
+.btn-swap {
+    width: 42px;
+    height: 42px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    color: #003478;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.btn-swap:hover {
+    background: #f4f7f6;
+    color: #f39c12;
+    border-color: #f39c12;
+}
+
+.sub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+}
+
+.sub-list li {
+    padding: 10px 15px 10px 40px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    color: #555;
+    font-size: 0.95em;
+    transition: 0.2s;
+}
+
+.sub-list li:hover {
+    background-color: #e2e6ea;
+    color: #003478;
+}
+
+/* =========================================
+   3. KHUNG VIDEO (BỐ CỤC NGANG) & BẢN ĐỒ THU NHỎ
+========================================= */
+.video-container {
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto 15px auto;
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.video-title {
+    color: #003478;
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.video-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    justify-content: center;
+    /* Căn giữa nội dung video và thanh tốc độ */
+    flex-wrap: wrap;
+}
+
+.video-main {
+    flex: 1 1 520px;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* Khoảng cách giữa video và nút điều khiển */
+}
+
+#map-container {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+    margin-top: 20px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f7f9fb;
+    transition: all 0.35s ease;
+}
+
+.video-map-area {
+    position: relative;
+}
+
+.video-map-area .video-container {
+    position: relative;
+    z-index: 1;
+}
+
+/* KHU VỰC THU NHỎ BẢN ĐỒ KHI PHÁT VIDEO - STYLE GAME MINIMAP (CIRCULAR) */
+.video-map-area.video-playing #map-container {
+    position: absolute !important;
+    top: 20px !important;
+    left: 20px !important;
+    bottom: auto !important;
+    right: auto !important;
+    width: 200px !important;
+    height: 200px !important;
+    min-height: auto !important;
+    margin-top: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden;
+    z-index: 99 !important;
+
+    /* Game-style framing */
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border: 3px solid #00d4ff;
+    box-shadow:
+        0 0 25px rgba(0, 212, 255, 0.8),
+        0 0 50px rgba(0, 212, 255, 0.4),
+        inset 0 0 25px rgba(255, 255, 255, 0.08),
+        0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Radar scan line animation */
+.video-map-area.video-playing #map-container::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: radarScan 3s linear infinite;
+    z-index: 10;
+    pointer-events: none;
+}
+
+@keyframes radarScan {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* ========== RESPONSIVE MINIMAP ========== */
+/* Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+    .video-map-area.video-playing #map-container {
+        width: 220px !important;
+        height: 220px !important;
+        top: 20px !important;
+        left: 20px !important;
+        border: 3px solid #00d4ff !important;
+    }
+}
+
+/* Tablet (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .video-map-area.video-playing #map-container {
+        width: 180px !important;
+        height: 180px !important;
+        top: 15px !important;
+        left: 15px !important;
+        border: 2.5px solid #00d4ff !important;
+    }
+
+    .video-map-area.video-playing #map-container::before {
+        border-width: 1.5px;
+    }
+}
+
+/* Mobile Medium (576px - 767px) */
+@media (min-width: 576px) and (max-width: 767px) {
+    .video-map-area.video-playing #map-container {
+        width: 160px !important;
+        height: 160px !important;
+        top: 12px !important;
+        left: 12px !important;
+        border: 2.5px solid #00d4ff !important;
+        box-shadow:
+            0 0 20px rgba(0, 212, 255, 0.7),
+            0 0 40px rgba(0, 212, 255, 0.35),
+            inset 0 0 20px rgba(255, 255, 255, 0.07),
+            0 10px 35px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .video-map-area.video-playing #map-container::before {
+        border-width: 1.2px;
+    }
+}
+
+/* Mobile Small (< 576px) */
+@media (max-width: 575px) {
+    .video-map-area.video-playing #map-container {
+        width: 150px !important;
+        height: 150px !important;
+        top: 10px !important;
+        left: 10px !important;
+        border: 2px solid #00d4ff !important;
+        box-shadow:
+            0 0 18px rgba(0, 212, 255, 0.65),
+            0 0 35px rgba(0, 212, 255, 0.3),
+            inset 0 0 18px rgba(255, 255, 255, 0.06),
+            0 8px 30px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .video-map-area.video-playing #map-container::before {
+        border-width: 0.8px;
+    }
+}
+
+.video-map-area.video-playing .video-container {
+    padding-top: 0;
+}
+
+.video-map-area.video-playing #map-svg,
+.video-map-area.video-playing #mapCanvas {
+    width: 100%;
+    height: 100%;
+    min-height: auto;
+}
+
+#map-svg,
+#mapCanvas {
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    display: block;
+}
+
+#mapCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* 4. CHỈNH CHIỀU CAO VIDEO & NÚT ĐIỀU KHIỂN */
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #000;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.guide-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+}
+
+.instruction-overlay {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 52, 120, 0.85);
+    /* Tone xanh đậm */
+    color: #fff;
+    padding: 10px 25px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+/* THIẾT KẾ KHU VỰC NÚT TẠM DỪNG / QUAY LẠI */
+.playback-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #eee;
+}
+
+.btn-control {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 5px;
+    background: #003478;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-control:hover:not(:disabled) {
+    background: #f39c12;
+}
+
+.btn-control:disabled {
+    background: #cccccc;
+    color: #666666;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* 5. CỘT TỐC ĐỘ BÊN PHẢI */
+.speed-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #eee;
+    width: 80px;
+    flex-shrink: 0;
+}
+
+.speed-controls span {
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 3px;
+    text-align: center;
+}
+
+.speed-controls button {
+    padding: 6px 0;
+    margin: 0;
+    width: 100%;
+    font-size: 13px;
+    color: #333;
+    background: #fff;
+    transition: all 0.2s;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.speed-controls button:hover {
+    background: #f39c12;
+    color: white;
+    border-color: #f39c12;
+}
+
+.speed-controls button.active-speed {
+    background: #003478;
+    color: white;
+    border-color: #003478;
+}
+
+/* 6. BẢN ĐỒ */
+.map-box {
+    position: relative;
+    display: inline-block;
+    border: 2px solid #003478;
+    width: 100%;
+}
+
+.map-box img {
+    width: 100%;
+    display: block;
+}
+
+.map-box canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* =========================================
+   GIAO DIỆN THANH TÌM KIẾM ĐỊA ĐIỂM BÊN TRÊN
+========================================= */
+.search-box-wrapper {
+    position: relative;
+    max-width: 500px;
+    margin: 0 auto 30px;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 14px 20px 14px 45px;
+    border: 2px solid #e9ecef;
+    border-radius: 30px;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    box-sizing: border-box;
+}
+
+#searchInput:focus {
+    border-color: #003478;
+    box-shadow: 0 4px 20px rgba(0, 52, 120, 0.15);
+}
+
+.search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+    font-size: 18px;
+}
+
+.search-results-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 52, 120, 0.1);
+    margin-top: 8px;
+    padding: 8px 0;
+    list-style: none;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 999;
+    display: none;
+    text-align: left;
+}
+
+.search-results-list li {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f8f9fa;
+    cursor: pointer;
+    color: #444;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.search-results-list li:hover {
+    background: #f4f7f6;
+    color: #003478;
+    padding-left: 25px;
+}
+
+.search-results-list li:last-child {
+    border-bottom: none;
+}
+
+.search-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-set-start,
+.btn-set-end {
+    padding: 6px 12px;
+    font-size: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s ease;
+}
+
+.btn-set-start {
+    background: #e9ecef;
+    color: #003478;
+}
+
+.btn-set-start:hover {
+    background: #003478;
+    color: #ffffff;
+}
+
+.btn-set-end {
+    background: #fdf2e3;
+    color: #f39c12;
+}
+
+.btn-set-end:hover {
+    background: #f39c12;
+    color: #ffffff;
+}
+
+.select-flash {
+    box-shadow: 0 0 15px rgba(243, 156, 18, 0.8) !important;
+    border-color: #f39c12 !important;
+    transition: all 0.5s ease;
+}
+
+/* =========================================
+   GIAO DIỆN THAM QUAN
+========================================= */
+.tour-prompt-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 25px 35px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 52, 120, 0.2);
+    z-index: 20;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tour-prompt-overlay h4 {
+    margin: 0 0 10px;
+    color: #003478;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.tour-prompt-overlay p {
+    margin: 0 0 20px;
+    color: #444;
+    font-size: 16px;
+}
+
+.tour-prompt-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.btn-tour-yes {
+    background: #f39c12;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-tour-yes:hover {
+    background: #d68910;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+}
+
+.btn-tour-no {
+    background: #e9ecef;
+    color: #555;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-tour-no:hover {
+    background: #ced4da;
+}
+
+@keyframes popIn {
+    from {
+        transform: translate(-50%, -40%) scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+.tour-module-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 15, 40, 0.85);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+}
+
+.tour-module-content {
+    background: #fff;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.close-tour-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 32px;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+    z-index: 10;
+    transition: 0.3s;
+}
+
+.close-tour-modal:hover {
+    color: #f39c12;
+    transform: rotate(90deg);
+}
+
+.tour-video-box {
+    width: 100%;
+    height: 350px;
+    background: #000;
+    position: relative;
+}
+
+.tour-video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tour-info-box {
+    padding: 35px;
+    text-align: left;
+}
+
+.tour-badge {
+    background: #fdf2e3;
+    color: #f39c12;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.tour-info-box h2 {
+    margin: 0 0 15px;
+    color: #003478;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.tour-info-box p {
+    color: #555;
+    line-height: 1.7;
+    font-size: 16px;
+    margin: 0;
+}
+
+#btnStartJourney {
+    background: #f39c12 !important;
+    color: white;
+    display: none;
+}
+
+#btnStartJourney:hover {
+    background: #d68910 !important;
+}
+
+/* 1. Lớp bao phủ toàn màn hình (Overlay) */
+.guide-popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    z-index: 999999;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* 2. Khung chứa nội dung (hình ảnh) */
+.popup-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90vh;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 3. Định dạng hình ảnh hướng dẫn */
+.popup-content img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 12px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
+    border: 3px solid #fff;
+}
+
+/* 4. Nút đóng (Dấu X) */
+.popup-close {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    background-color: #ff4757;
+    color: white;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.popup-close:hover {
+    background-color: #ff6b81;
+    transform: scale(1.1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - FULL PAGE
+   ============================================ */
+
+/* ===== TABLET (768px - 1023px) ===== */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .page-title {
+        font-size: 18px;
+        margin-bottom: 8px !important;
+    }
+
+    .controls {
+        padding: 12px;
+        gap: 10px;
+        max-width: 100%;
+    }
+
+    .controls button {
+        padding: 8px 15px;
+        font-size: 13px;
+        height: 38px;
+    }
+
+    .custom-dropdown {
+        min-width: 150px;
+    }
+
+    .dropdown-header {
+        font-size: 13px;
+        height: 38px;
+        padding: 8px 12px;
+    }
+
+    .video-wrapper {
+        height: 280px;
+        /* Phóng to khung video trên điện thoại nhỏ */
+    }
+
+    .speed-controls {
+        width: 70px;
+        padding: 8px;
+        align-self: center;
+        gap: 3px;
+    }
+
+    .speed-controls span {
+        font-size: 11px;
+    }
+
+    .speed-controls button {
+        padding: 4px 0;
+        font-size: 11px;
+    }
+
+    .video-layout {
+        gap: 15px;
+    }
+
+    .video-main {
+        flex: 1 1 400px;
+        min-width: 250px;
+    }
+
+    #map-container {
+        min-height: 400px;
+    }
+
+    .search-box-wrapper {
+        max-width: 100%;
+        margin-bottom: 20px;
+    }
+
+    #searchInput {
+        font-size: 13px;
+        padding: 10px 15px 10px 40px;
+    }
+
+    .tour-prompt-overlay {
+        padding: 20px 25px;
+    }
+
+    .tour-prompt-overlay h4 {
+        font-size: 20px;
+    }
+
+    .tour-prompt-overlay p {
+        font-size: 14px;
+    }
+
+    .btn-tour-yes,
+    .btn-tour-no {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .tour-video-box {
+        height: 280px;
+    }
+
+    .tour-info-box {
+        padding: 20px;
+    }
+
+    .tour-info-box h2 {
+        font-size: 22px;
+    }
+
+    .tour-info-box p {
+        font-size: 14px;
+    }
+
+    .tour-module-content {
+        max-width: 90%;
+    }
+}
+
+/* ===== MOBILE MEDIUM (576px - 767px) ===== */
+@media (min-width: 576px) and (max-width: 767px) {
+    .main-content-wrapper {
+        padding-top: 3px !important;
+        padding-bottom: 15px;
+    }
+
+    .page-title {
+        font-size: 16px;
+        margin-bottom: 6px !important;
+    }
+
+    .controls {
+        padding: 10px;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .controls button {
+        padding: 7px 12px;
+        font-size: 12px;
+        height: 40px;
+        flex: 1 1 100%;
+        min-width: 80px;
+    }
+
+    .custom-dropdown {
+        min-width: 100%;
+        flex: 1 1 100%;
+        margin-bottom: 5px;
+    }
+
+    .dropdown-header {
+        font-size: 12px;
+        height: 36px;
+        padding: 7px 10px;
+    }
+
+    .video-wrapper {
+        height: 320px;
+        /* Phóng to khung video trên Tablet/Mobile Medium */
+    }
+
+    .speed-controls {
+        width: 60px;
+        padding: 6px;
+        align-self: center;
+        /* Căn giữa thanh tốc độ khi xuống hàng */
+        gap: 2px;
+    }
+
+    .speed-controls span {
+        font-size: 10px;
+    }
+
+    .speed-controls button {
+        padding: 3px 0;
+        font-size: 10px;
+    }
+
+    .btn-control {
+        padding: 7px 12px;
+        font-size: 12px;
+        gap: 5px;
+    }
+
+    .video-layout {
+        gap: 10px;
+        flex-direction: column;
+        align-items: center;
+        /* Đưa toàn bộ nội dung vào giữa */
+    }
+
+    .video-main {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: auto;
+    }
+
+    #map-container {
+        min-height: 300px;
+        margin-top: 15px;
+    }
+
+    .search-box-wrapper {
+        max-width: 100%;
+        margin: 0 auto 15px;
+        padding: 0 10px;
+    }
+
+    #searchInput {
+        font-size: 12px;
+        padding: 10px 15px 10px 35px;
+    }
+
+    .search-icon {
+        left: 12px;
+        font-size: 16px;
+    }
+
+    .search-results-list li {
+        padding: 10px 15px;
+    }
+
+    .search-actions {
+        gap: 5px;
+    }
+
+    .btn-set-start,
+    .btn-set-end {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+
+    .tour-prompt-overlay {
+        padding: 15px 20px;
+    }
+
+    .tour-prompt-overlay h4 {
+        font-size: 18px;
+    }
+
+    .tour-prompt-overlay p {
+        font-size: 13px;
+    }
+
+    .tour-prompt-btns {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-tour-yes,
+    .btn-tour-no {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+
+    .tour-module-modal {
+        backdrop-filter: blur(3px);
+    }
+
+    .tour-module-content {
+        width: 95%;
+        max-width: 90%;
+        border-radius: 15px;
+    }
+
+    .tour-video-box {
+        height: 220px;
+    }
+
+    .tour-info-box {
+        padding: 15px;
+    }
+
+    .tour-badge {
+        font-size: 11px;
+        padding: 4px 12px;
+    }
+
+    .tour-info-box h2 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .tour-info-box p {
+        font-size: 13px;
+    }
+
+    .close-tour-modal {
+        font-size: 24px;
+        top: 10px;
+        right: 10px;
+    }
+}
+
+/* ===== MOBILE SMALL (< 576px) ===== */
+@media (max-width: 575px) {
+    .container {
+        padding: 0 10px;
+    }
+
+    .main-content-wrapper {
+        padding-top: 2px !important;
+        padding-bottom: 10px;
+    }
+
+    .page-title {
+        font-size: 14px;
+        margin-bottom: 5px !important;
+    }
+
+    .controls {
+        padding: 8px;
+        gap: 5px;
+        margin-bottom: 15px;
+        flex-direction: column;
+        align-items: stretch;
+        position: relative;
+    }
+
+    .controls button {
+        padding: 10px;
+        font-size: 14px;
+        height: 42px;
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .custom-dropdown {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .dropdown-header {
+        font-size: 11px;
+        height: 34px;
+        padding: 6px 8px;
+    }
+
+    .btn-swap {
+        height: 34px;
+        margin: 5px 0;
+        align-self: center;
+    }
+
+    .dropdown-list {
+        max-width: 100%;
+        max-height: 200px;
+    }
+
+    .video-wrapper {
+        height: 200px;
+    }
+
+    .guide-video {
+        object-fit: cover;
+    }
+
+    .instruction-overlay {
+        bottom: 10px;
+        padding: 6px 15px;
+        font-size: 14px;
+    }
+
+    .speed-controls {
+        width: 50px;
+        padding: 5px;
+        gap: 2px;
+    }
+
+    .speed-controls span {
+        font-size: 9px;
+    }
+
+    .speed-controls button {
+        padding: 2px 0;
+        font-size: 9px;
+    }
+
+    .btn-control {
+        padding: 6px 10px;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .playback-controls {
+        gap: 8px;
+        padding: 8px;
+        flex-wrap: wrap;
+    }
+
+    .video-layout {
+        gap: 8px;
+        flex-direction: column;
+        align-items: center;
+        /* Căn giữa video trên màn hình nhỏ nhất */
+    }
+
+    .video-main {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: auto;
+    }
+
+    #map-container {
+        min-height: 250px;
+        margin-top: 10px;
+    }
+
+    .search-box-wrapper {
+        max-width: 100%;
+        margin: 0 auto 10px;
+        padding: 0 5px;
+    }
+
+    #searchInput {
+        font-size: 11px;
+        padding: 8px 12px 8px 32px;
+        border-radius: 25px;
+    }
+
+    .search-icon {
+        left: 10px;
+        font-size: 14px;
+    }
+
+    .search-results-list {
+        border-radius: 8px;
+        margin-top: 5px;
+    }
+
+    .search-results-list li {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .search-actions {
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .btn-set-start,
+    .btn-set-end {
+        padding: 4px 6px;
+        font-size: 10px;
+    }
+
+    .tour-prompt-overlay {
+        padding: 12px 15px;
+        border-radius: 8px;
+    }
+
+    .tour-prompt-overlay h4 {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .tour-prompt-overlay p {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .tour-prompt-btns {
+        gap: 6px;
+        flex-direction: column;
+    }
+
+    .btn-tour-yes,
+    .btn-tour-no {
+        padding: 7px 12px;
+        font-size: 11px;
+        width: 100%;
+    }
+
+    .tour-module-modal {
+        backdrop-filter: blur(2px);
+    }
+
+    .tour-module-content {
+        width: 98%;
+        max-width: 100%;
+        border-radius: 12px;
+    }
+
+    .tour-video-box {
+        height: 180px;
+    }
+
+    .tour-info-box {
+        padding: 12px;
+    }
+
+    .tour-badge {
+        font-size: 10px;
+        padding: 3px 10px;
+    }
+
+    .tour-info-box h2 {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .tour-info-box p {
+        font-size: 12px;
+    }
+
+    .close-tour-modal {
+        font-size: 20px;
+        top: 8px;
+        right: 8px;
+    }
+
+    .popup-close {
+        top: -12px;
+        right: 0;
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+    }
+
+    .popup-content img {
+        max-height: 70vh;
+        border-width: 2px;
+    }
+}
+
+/* ===== EXTRA SMALL (< 360px) ===== */
+@media (max-width: 359px) {
+    .page-title {
+        font-size: 12px;
+    }
+
+    .controls {
+        padding: 6px;
+        gap: 3px;
+    }
+
+    .controls button {
+        padding: 5px 8px;
+        font-size: 10px;
+        height: 32px;
+    }
+
+    .video-wrapper {
+        height: 160px;
+    }
+
+    .speed-controls {
+        width: 45px;
+        padding: 4px;
+    }
+
+    .speed-controls span {
+        font-size: 8px;
+    }
+
+    .speed-controls button {
+        font-size: 8px;
+    }
+
+    #searchInput {
+        font-size: 10px;
+    }
+
+    .tour-prompt-overlay h4 {
+        font-size: 14px;
+    }
+
+    .tour-prompt-overlay p {
+        font-size: 11px;
+    }
+}
+
+font-size: 10px;
+}
+
+.tour-prompt-overlay h4 {
+    font-size: 14px;
+}
+
+.tour-prompt-overlay p {
+    font-size: 11px;
+}
+}
