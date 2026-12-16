@@ -406,7 +406,8 @@ function formatDateTimeForInput(dateTimeString) {
     try {
         const date = new Date(dateTimeString);
         if (isNaN(date)) return '';
-        return date.toISOString().slice(0, 16);
+        // Ô datetime-local cần giờ địa phương, toISOString() trả giờ UTC (lệch 7 tiếng)
+        return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     } catch (error) {
         return '';
     }
