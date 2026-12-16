@@ -1,165 +1,34 @@
 /**
- * FILE: frontend/js/services/api.js
- * CHỨC NĂNG: Lấy dữ liệu bản đồ từ Server Node.js (Cổng 3000) -> Trả về JSON cho thuật toán Dijkstra
+ * FILE: js/services/api.js
+ * MÔ TẢ: Gọi backend Node.js. Địa chỉ backend khai báo một chỗ duy nhất trong js/common.js (API_ORIGIN).
  */
-
-/**
- * API Client class for making HTTP requests
- */
-class ApiClient {
-    constructor(baseUrl = 'http://localhost:3000') {
-        this.baseUrl = baseUrl;
-    }
-
-    async get(endpoint) {
-        try {
-            const response = await fetch(`${this.baseUrl}${endpoint}`);
-            if (!response.ok) {
-                if (response.status === 404) {
-                    throw new Error('Not found');
-                }
-                throw new Error(`HTTP error status: ${response.status}`);
-            }
-            return await response.json();
-        } catch (error) {
-            console.error(`API Error (GET ${endpoint}):`, error);
-            throw error;
-        }
-    }
-
-    async post(endpoint, data) {
-        try {
-            const response = await fetch(`${this.baseUrl}${endpoint}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data)
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP error status: ${response.status}`);
-            }
-            return await response.json();
-        } catch (error) {
-            console.error(`API Error (POST ${endpoint}):`, error);
-            throw error;
-        }
-    }
-
-    async put(endpoint, data) {
-        try {
-            const response = await fetch(`${this.baseUrl}${endpoint}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data)
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP error status: ${response.status}`);
-            }
-            return await response.json();
-        } catch (error) {
-            console.error(`API Error (PUT ${endpoint}):`, error);
-            throw error;
-        }
-    }
-
-    async delete(endpoint) {
-        try {
-            const response = await fetch(`${this.baseUrl}${endpoint}`, {
-                method: 'DELETE'
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP error status: ${response.status}`);
-            }
-            return await response.json();
-        } catch (error) {
-            console.error(`API Error (DELETE ${endpoint}):`, error);
-            throw error;
-        }
-    }
-}
-
-async function fetchMapData() {
+async function apiGet(path, timeoutMs = 8000) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-        // Gọi thẳng vào API Node.js đang chạy ở cổng 3000
-        const response = await fetch('http://localhost:3000/api/map-data');
-        
-        if (!response.ok) {
-            throw new Error(`Lỗi HTTP: ${response.status}`);
-        }
-
+        const response = await fetch(`${API_ORIGIN}${path}`, { signal: ctl.signal });
+        if (!response.ok) throw new Error(`Lỗi HTTP ${response.status}`);
         const data = await response.json();
-        
-        // Nếu Server Node.js trả về lỗi (do sai SQL, mất kết nối DB...)
-        if (data.error) {
-            console.error("Backend báo lỗi:", data.error);
-            return null;
-        }
-
-        console.log("✅ Lấy dữ liệu từ Database thành công:", data);
+        if (data && data.error) throw new Error(data.error);
         return data;
-        
+    } finally { clearTimeout(timer); }
+}
+
+/* Dữ liệu bản đồ: ưu tiên database; nếu backend chưa chạy thì dùng bản lưu kèm data/map-data.json
+   nên bản đồ và tìm đường vẫn hoạt động. */
+async function fetchMapData(rootPath = '../..') {
+    const saved = fetch(`${rootPath}/data/map-data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    try {
+        const data = await apiGet('/api/map-data', 3500);
+        if (!Array.isArray(data.nodes) || !data.nodes.length) throw new Error('Database chưa có dữ liệu bản đồ');
+        return { ...data, photos: (await saved)?.photos || {}, source: 'database' };
     } catch (error) {
-        console.error("❌ Lỗi kết nối đến máy chủ Backend:", error);
-        return null;
+        console.info('Bản đồ đang dùng dữ liệu lưu kèm (không kết nối được backend):', error.message);
+        const data = await saved;
+        return data ? { ...data, source: 'file' } : null;
     }
 }
 
-async function fetchNews() {
-    try {
-        const response = await fetch('http://localhost:3000/api/news');
-        if (!response.ok) {
-            throw new Error(`Lỗi HTTP: ${response.status}`);
-        }
-        const data = await response.json();
-        if (data.error) {
-            console.error('Backend báo lỗi:', data.error);
-            return null;
-        }
-        return Array.isArray(data.news) ? data.news : [];
-    } catch (error) {
-        console.error('❌ Lỗi kết nối đến API tin tức:', error);
-        return null;
-    }
-}
-
-async function fetchNewsById(id) {
-    try {
-        const response = await fetch(`http://localhost:3000/api/news/${encodeURIComponent(id)}`);
-        if (!response.ok) {
-            if (response.status === 404) {
-                return null;
-            }
-            throw new Error(`Lỗi HTTP: ${response.status}`);
-        }
-        const data = await response.json();
-        if (data.error) {
-            console.error('Backend báo lỗi:', data.error);
-            return null;
-        }
-        return data.news || null;
-    } catch (error) {
-        console.error('❌ Lỗi kết nối đến API tin tức:', error);
-        return null;
-    }
-}
-
-async function fetchAccounts() {
-    try {
-        const response = await fetch('http://localhost:3000/api/accounts');
-        if (!response.ok) {
-            throw new Error(`Lỗi HTTP: ${response.status}`);
-        }
-        const data = await response.json();
-        if (data.error) {
-            console.error('Backend báo lỗi:', data.error);
-            return null;
-        }
-        return Array.isArray(data.accounts) ? data.accounts : [];
-    } catch (error) {
-        console.error('❌ Lỗi kết nối đến API tài khoản:', error);
-        return null;
-    }
+async function fetchActivities() {
+    const data = await apiGet('/api/activities');
+    return Array.isArray(data.activities) ? data.activities : [];
 }

@@ -1,0 +1,11 @@
+/* =========================================
+   FILE: css/pages/dangnhap.css
+   MÔ TẢ: Trang đăng nhập quản trị, nền ảnh trường như màn mở đầu của web gốc
+========================================= */
+.login-page { flex: 1; display: grid; place-items: center; padding: 48px 20px; background: linear-gradient(180deg, rgba(7, 17, 33, .25), rgba(7, 17, 33, .72)), url('../../assets/images/common/hoc-vien.webp') center / cover; }
+.login-card { width: min(420px, 100%); display: grid; padding: 32px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.login-card h1 { font-size: 25px; font-weight: 700; margin-bottom: 10px; }
+.login-card label { margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+.login-card input { height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
+.login-card input:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring); }
+.login-error { min-height: 24px; margin: 10px 0; font-size: 14px; font-weight: 600; color: var(--danger); }

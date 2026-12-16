@@ -3,14 +3,22 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { getMapData, getLocationByCode, getNewsData, getNewsById, getAccounts, getActivityData, getActivityById, addActivity, updateActivity, deleteActivity, updateLocationType, addLocation, updateLocation, deleteLocation, addNews, updateNews, deleteNews, swapLocations } = require('./dbOperations');
+const { getMapData, getLocationByCode, getNewsData, getNewsById, getActivityData, getActivityById, addActivity, updateActivity, deleteActivity, updateLocationType, addLocation, updateLocation, deleteLocation, addNews, updateNews, deleteNews, swapLocations } = require('./dbOperations');
 require('dotenv').config();
+const auth = require('./auth');
 
 const app = express();
+app.set('trust proxy', 'loopback'); // Node đứng sau IIS/nginx trên cùng máy
 
 // Middleware quan trọng
-app.use(cors()); // Cho phép Frontend (VD: Live Server) gọi API không bị chặn lỗi CORS
+app.use(cors(auth.corsOptions)); // Chỉ nhận các nguồn khai báo trong ALLOWED_ORIGINS (và localhost khi chạy thử)
 app.use(express.json());
+
+// Đăng nhập quản trị. Sau dòng requireAdminForWrites, mọi yêu cầu thêm/sửa/xóa đều phải đăng nhập.
+app.post('/api/auth/login', auth.login);
+app.post('/api/auth/logout', auth.logout);
+app.get('/api/auth/me', auth.me);
+app.use(auth.requireAdminForWrites);
 
 // Debug middleware
 app.use((req, res, next) => {
@@ -145,17 +153,6 @@ app.get('/api/news/:id', async (req, res) => {
     } catch (error) {
         console.error('Lỗi API /api/news/:id:', error);
         res.status(500).json({ error: 'Lỗi Server: Không thể lấy chi tiết tin tức.' });
-    }
-});
-
-// Tạo API Endpoint: Lấy danh sách tài khoản từ bảng account
-app.get('/api/accounts', async (req, res) => {
-    try {
-        const accounts = await getAccounts();
-        res.status(200).json({ accounts });
-    } catch (error) {
-        console.error('Lỗi API /api/accounts:', error);
-        res.status(500).json({ error: 'Lỗi Server: Không thể lấy dữ liệu tài khoản.' });
     }
 });
 
@@ -541,11 +538,18 @@ app.post('/api/locations/swap', async (req, res) => {
     }
 });
 
+// Phục vụ luôn giao diện, nên chỉ cần chạy một mình Node là mở được cả trang lẫn API
+app.use(express.static(path.join(__dirname, '../frontend')));
+
 // Chạy Server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+app.listen(PORT, (error) => {
+    if (error) {
+        console.error(error.code === 'EADDRINUSE' ? `Cổng ${PORT} đang có chương trình khác dùng. Đóng chương trình đó rồi chạy lại.` : error);
+        process.exit(1);
+    }
     console.log(`\n======================================================`);
     console.log(`🚀 Backend Server đang chạy tại cổng: ${PORT}`);
-    console.log(`📍 Test API tại: http://localhost:${PORT}/api/map-data`);
+    console.log(`📍 Mở bản đồ tại: http://localhost:${PORT}`);
     console.log(`======================================================\n`);
 });

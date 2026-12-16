@@ -3,319 +3,146 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Tìm đường - Bản đồ Học viện Ngân hàng</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bản đồ 3D - Học viện Ngân hàng</title>
+    <meta name="description" content="Bản đồ 3D và chỉ đường trong khuôn viên Học viện Ngân hàng, 12 Chùa Bộc, Hà Nội.">
+    <link rel="icon" href="../../assets/images/common/favicon.png">
+    <link rel="preload" href="../../assets/fonts/montserrat-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/pages/ban-do/tim-duong.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="../../css/responsive.css">
+    <link rel="stylesheet" href="../../css/pages/ban-do/tim-duong.css">
+    <script src="../../js/common.js"></script>
+    <script type="importmap">{ "imports": { "three": "../../js/vendor/three/three.module.min.js" } }</script>
 </head>
 
-<body>
-    <div id="guide-popup" class="guide-popup">
-        <div class="popup-content">
-            <button class="popup-close">&times;</button>
-            <img src="../../assets/images/pages/ban-do/chung/popup.png" alt="Hướng dẫn sử dụng bản đồ">
-        </div>
-    </div>
-    
-    <div class="main-content-wrapper">
-        <div class="container">
-            <h2 class="page-title">
-                TÌM ĐƯỜNG TRONG TRƯỜNG
-            </h2>
-            <div class="search-box-wrapper">
-                <div style="position: relative;">
-                    <input type="text" id="searchInput" placeholder="Nhập tên tòa nhà, phòng học, sân bóng..."
-                        autocomplete="off">
-                    <i class="fas fa-search search-icon"></i>
+<body class="trang-ban-do">
+    <script>loadHeader('../..', 'ban-do');</script>
+
+    <main id="noi-dung" class="kv" data-mode="hero">
+        <div id="kv-host" class="kv-host"></div>
+        <div id="kv-labels" class="kv-labels"></div>
+        <div id="kv-loading" class="kv-loading" role="status"><span class="kv-spin" aria-hidden="true"></span>Đang dựng mô hình khuôn viên</div>
+
+        <!-- Màn mở đầu -->
+        <section class="hero" id="hero" aria-labelledby="hero-title" hidden>
+            <div class="hero__in">
+                <div class="hero__head">
+                    <p class="hero__ghost" aria-hidden="true"><span>Bản đồ số</span><span>Học viện Ngân hàng</span></p>
+                    <h1 id="hero-title" aria-label="Bản đồ số Học viện Ngân hàng"><span data-reveal="Bản đồ số" aria-hidden="true"></span><span data-reveal="Học viện Ngân hàng" aria-hidden="true"></span></h1>
                 </div>
-                <ul id="searchResults" class="search-results-list"></ul>
+                <div class="hero__cta">
+                    <button type="button" class="btn btn--gold is-shine" id="hero-start">Bắt đầu khám phá <span aria-hidden="true">→</span></button>
+                    <a class="btn hero__out" href="https://phongtruyenthong.hvnh.edu.vn/"><i class="fas fa-vr-cardboard" aria-hidden="true"></i>Phòng truyền thống 360°</a>
+                </div>
+                <p class="hero__desc">Xoay mô hình 3D của trường, tìm đường tới từng phòng và đi thử qua video thực tế.</p>
             </div>
+        </section>
 
-            <div class="controls">
-                <select id="start" class="select-box">
-                    <option value="">-- Chọn điểm xuất phát --</option>
-                </select>
-                <i class="fas fa-arrow-right" style="color: #999; margin: 0 10px;"></i>
-                <select id="end" class="select-box">
-                    <option value="">-- Chọn điểm đến --</option>
-                </select>
-                <button id="btnFind" class="btn-find">
-                    <i class="fas fa-search-location"></i> DẪN ĐƯỜNG
-                </button>
-                
-                <button id="btnStartJourney" class="btn-find" style="display: none; background: #f39c12; margin-left: 10px;">
-                    <i class="fas fa-play"></i> BẮT ĐẦU ĐI
-                </button>
-                
-            </div>
+        <!-- Bảng điều khiển -->
+        <aside class="panel" id="panel" aria-label="Tìm đường" hidden>
+            <button type="button" class="panel__grip" id="grip" aria-label="Thu gọn hoặc mở rộng bảng"><span></span></button>
 
-            <div class="video-map-area">
-                <div id="videoSection" class="video-container" style="display: none;">
-                    <h3 class="video-title"><i class="fas fa-video"></i> MÔ PHỎNG THỰC TẾ</h3>
-
-                    <div class="video-layout">
-
-                        <div class="video-main">
-                            <div class="video-wrapper">
-                                <video id="guideVideo" class="guide-video" muted playsinline>
-                                    <source src="" type="video/mp4">
-                                </video>
-                                <div id="instructionText" class="instruction-overlay">Đi thẳng</div>
-                                <div id="tourPrompt" class="tour-prompt-overlay" style="display: none;">
-                                    <h4>ĐÃ ĐẾN NƠI! 📍</h4>
-                                    <p>Bạn có muốn xem video tham quan <strong id="tourPromptName"
-                                            style="color:#f39c12"></strong> không?</p>
-                                    <div class="tour-prompt-btns">
-                                        <button id="btnYesTour" class="btn-tour-yes"><i class="fas fa-play-circle"></i> Có, xem
-                                            ngay</button>
-                                        <button onclick="closeTourPrompt()" class="btn-tour-no">Không, cảm ơn</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="playback-controls">
-                                <button id="btnPrevNode" class="btn-control">
-                                    <i class="fas fa-undo"></i> Quay lại điểm trước
-                                </button>
-                                <button id="btnPausePlay" class="btn-control">
-                                    <i class="fas fa-pause"></i> Tạm dừng
-                                </button>
-                            </div>
+            <div class="panel__view" id="view-find">
+                <h2>Tìm đường trong trường</h2>
+                <form id="route-form" class="route-form" autocomplete="off">
+                    <div class="route-form__fields">
+                        <div class="combo" data-combo="from">
+                            <label for="from-input">Điểm đi</label>
+                            <input id="from-input" type="text" role="combobox" aria-expanded="false" aria-controls="from-list" aria-autocomplete="list" placeholder="Bạn đang ở đâu?">
+                            <button type="button" class="combo__clear" aria-label="Xóa điểm đi" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
+                            <ul id="from-list" class="combo__list" role="listbox" aria-label="Điểm đi" hidden></ul>
                         </div>
-
-                        <div class="speed-controls">
-                            <span>Tốc độ</span>
-                            <button onclick="setSpeed(0.5)">0.5x</button>
-                            <button onclick="setSpeed(1.0)" class="active-speed">1.0x</button>
-                            <button onclick="setSpeed(1.5)">1.5x</button>
-                            <button onclick="setSpeed(2.0)">2.0x</button>
-                            <button onclick="setSpeed(4.0)">4.0x</button>
-                            <button onclick="setSpeed(10.0)">10.0x</button>
+                        <div class="combo" data-combo="to">
+                            <label for="to-input">Điểm đến</label>
+                            <input id="to-input" type="text" role="combobox" aria-expanded="false" aria-controls="to-list" aria-autocomplete="list" placeholder="Tòa nhà, phòng, sân bóng...">
+                            <button type="button" class="combo__clear" aria-label="Xóa điểm đến" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
+                            <ul id="to-list" class="combo__list" role="listbox" aria-label="Điểm đến" hidden></ul>
                         </div>
-
+                        <button type="button" class="route-form__swap" id="swap" aria-label="Đổi điểm đi và điểm đến" title="Đổi điểm đi và điểm đến"><i class="fas fa-arrow-down-up-across-line" aria-hidden="true"></i></button>
                     </div>
-                    <p id="videoError" style="color: #d9534f; display: none; margin-top: 10px; font-weight: bold;"></p>
-                </div>
-
-                <div id="map-container">
-                    <object id="map-svg" data="../../assets/images/pages/ban-do/chung/mapfinal.drawio.svg"
-                        type="image/svg+xml" style="width: 100%; height: 100%;"></object>
-
-                    <canvas id="mapCanvas" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
+                    <p class="form-error" id="form-error" role="alert" hidden></p>
+                    <button type="submit" class="btn btn--gold">Tìm đường</button>
+                </form>
+                <div class="places">
+                    <div class="tabs" role="tablist" aria-label="Nhóm địa điểm" id="place-tabs"></div>
+                    <ul class="place-list" id="place-list" role="tabpanel"></ul>
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <div id="tourModuleModal" class="tour-module-modal" style="display: none;">
-        <div class="tour-module-content">
-            <span class="close-tour-modal" onclick="closeTourModule()">&times;</span>
-
-            <div class="tour-video-box">
-                <video id="tourVideo" controls playsinline>
-                    <source src="" type="video/mp4">
-                    Trình duyệt của bạn không hỗ trợ video.
-                </video>
+            <div class="panel__view" id="view-route" hidden>
+                <button type="button" class="back" data-act="back"><i class="fas fa-arrow-left" aria-hidden="true"></i>Tìm đường khác</button>
+                <h2 id="route-title"></h2>
+                <p class="route-meta" id="route-meta"></p>
+                <button type="button" class="btn btn--gold is-shine" id="start-walk"><i class="fas fa-play" aria-hidden="true"></i>Đi thử theo video</button>
+                <ol class="steps" id="steps"></ol>
             </div>
 
-            <div class="tour-info-box">
-                <span class="tour-badge">KHÁM PHÁ HỌC VIỆN</span>
-                <h2 id="tourTitle">Tên tòa nhà</h2>
-                <p id="tourDesc">Thông tin mô tả chi tiết về tòa nhà sẽ hiện ở đây...</p>
+            <div class="panel__view walk" id="view-walk" hidden>
+                <div class="walk__turn" aria-live="polite">
+                    <span class="walk__icon" id="walk-icon"><i class="fas fa-arrow-up" aria-hidden="true"></i></span>
+                    <div><strong id="walk-now">Đi thẳng</strong><span id="walk-next"></span></div>
+                </div>
+                <div class="walk__video">
+                    <video id="guideVideo" muted playsinline preload="auto"></video>
+                    <p id="walk-novideo" hidden>Đoạn này chưa có video, theo dõi trên mô hình 3D</p>
+                </div>
+                <div class="walk__bar" aria-hidden="true"><span id="walk-bar"></span></div>
+                <div class="walk__ctrl">
+                    <button type="button" class="icon-btn" id="walk-prev" aria-label="Về đoạn trước" title="Về đoạn trước"><i class="fas fa-backward-step" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn icon-btn--main" id="walk-play" aria-label="Tạm dừng" title="Tạm dừng"><i class="fas fa-pause" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn" id="walk-skip" aria-label="Sang đoạn sau" title="Sang đoạn sau"><i class="fas fa-forward-step" aria-hidden="true"></i></button>
+                    <label class="speed"><span class="sr-only">Tốc độ video</span>
+                        <select id="walk-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option><option value="4">4x</option><option value="10">10x</option></select></label>
+                    <button type="button" class="icon-btn" id="walk-sound" aria-pressed="true" aria-label="Giọng chỉ đường" title="Giọng chỉ đường"><i class="fas fa-volume-high" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn" id="walk-follow" aria-pressed="true" aria-label="Camera bám theo" title="Camera bám theo"><i class="fas fa-location-crosshairs" aria-hidden="true"></i></button>
+                </div>
+                <button type="button" class="btn walk__stop" id="walk-stop">Dừng đi thử</button>
             </div>
+        </aside>
+
+        <!-- Thẻ thông tin địa điểm -->
+        <aside class="card" id="card" aria-labelledby="card-title" hidden>
+            <button type="button" class="card__close" id="card-close" aria-label="Đóng thông tin"><i class="fas fa-times" aria-hidden="true"></i></button>
+            <div class="card__photo" id="card-photo">
+                <img id="card-img" alt="">
+                <button type="button" class="card__nav card__nav--prev" aria-label="Ảnh trước"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                <button type="button" class="card__nav card__nav--next" aria-label="Ảnh sau"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                <p class="card__cap"><span id="card-cap"></span><span id="card-count"></span></p>
+            </div>
+            <div class="card__body">
+                <h2 id="card-title"></h2>
+                <p id="card-sub" class="card__sub"></p>
+                <p id="card-desc" class="card__desc"></p>
+                <div class="card__act" id="card-act">
+                    <button type="button" class="btn btn--gold" id="card-to">Đến đây</button>
+                    <button type="button" class="btn" id="card-from">Đi từ đây</button>
+                </div>
+                <div id="card-rooms" class="rooms"></div>
+            </div>
+        </aside>
+
+        <!-- Nút điều khiển mô hình -->
+        <div class="tools" id="tools" role="group" aria-label="Điều khiển mô hình" hidden>
+            <button type="button" data-tool="in" aria-label="Phóng to" title="Phóng to"><i class="fas fa-plus" aria-hidden="true"></i></button>
+            <button type="button" data-tool="out" aria-label="Thu nhỏ" title="Thu nhỏ"><i class="fas fa-minus" aria-hidden="true"></i></button>
+            <button type="button" data-tool="left" aria-label="Xoay trái" title="Xoay trái"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
+            <button type="button" data-tool="right" aria-label="Xoay phải" title="Xoay phải"><i class="fas fa-rotate-right" aria-hidden="true"></i></button>
+            <button type="button" data-tool="top" aria-pressed="false" aria-label="Nhìn từ trên xuống" title="Nhìn từ trên xuống"><span class="tools__txt" aria-hidden="true">2D</span></button>
+            <button type="button" data-tool="home" aria-label="Về góc nhìn toàn trường" title="Về góc nhìn toàn trường"><i class="fas fa-house" aria-hidden="true"></i></button>
         </div>
-    </div>
-    
-    <script src="../../js/common.js"></script>
+        <p class="hint" id="hint" hidden></p>
+    </main>
+
+    <dialog class="zoom" id="zoom" aria-label="Ảnh phóng to"><button type="button" class="card__close" aria-label="Đóng ảnh"><i class="fas fa-times" aria-hidden="true"></i></button><img alt=""></dialog>
+
     <script>
-        loadHeader('../..', 'ban-do');
-        loadFooter('../..');
+        // Mở trực tiếp file trên máy thì trình duyệt chặn mô-đun 3D: hướng dẫn chạy qua server
+        if (location.protocol === 'file:') document.getElementById('kv-loading').textContent = 'Cần mở trang qua server (Live Server hoặc IIS), không mở trực tiếp từ thư mục.';
     </script>
-
     <script src="../../js/services/api.js"></script>
     <script src="../../js/controllers/ban-do/tim-duong/dijkstra.js"></script>
-    <script src="../../js/controllers/ban-do/tim-duong/ve-map.js"></script>
-    <script src="../../js/controllers/ban-do/tim-duong/tim-duong.js"></script>
-    
-    <script>
-    const svgObject = document.getElementById("map-svg");
-
-    function normalizeText(text) {
-        return String(text || '').trim().toLowerCase()
-            .normalize('NFD')
-            .replace(/\p{Diacritic}/gu, '')
-            .replace(/\s+/g, ' ');
-    }
-
-    svgObject.addEventListener("load", async function () {
-        console.log("✅ HỆ THỐNG SẴN SÀNG!");
-        const svgDoc = svgObject.contentDocument;
-        if (!svgDoc) return;
-
-        const mapData = await fetchMapData();
-        const nameToIdMap = {};
-        const locationNameToCode = {};
-
-        if (mapData && mapData.nodes) {
-            for (const id in mapData.nodes) {
-                const name = mapData.nodes[id].name;
-                if (name) {
-                    const key = normalizeText(name);
-                    nameToIdMap[key] = id;
-                }
-            }
-        }
-
-        function addLocationMapping(map, key, value) {
-            if (!key || !value) return;
-            if (!map[key]) {
-                map[key] = value;
-                return;
-            }
-            const existing = String(map[key]).split(',').map(item => item.trim()).filter(Boolean);
-            if (!existing.includes(value)) {
-                existing.push(value);
-                map[key] = existing.join(',');
-            }
-        }
-
-        if (mapData && Array.isArray(mapData.locations)) {
-            for (const loc of mapData.locations) {
-                const locationCode = String(loc.location_code ?? loc.id ?? loc.ID ?? loc.location_id ?? loc.code ?? '').trim();
-                const rawNodeId = String(loc.node_id ?? '').trim();
-                const imageKey = rawNodeId || locationCode;
-                if (!imageKey) continue;
-
-                const candidates = [loc.specific_location, loc.name, loc.description, loc.building];
-                for (const item of candidates) {
-                    if (item) {
-                        const key = normalizeText(item);
-                        addLocationMapping(locationNameToCode, key, imageKey);
-                    }
-                }
-            }
-        }
-
-        function extractClickText(node) {
-            if (!node) return '';
-            let text = node.textContent ? node.textContent.trim() : '';
-            if (text) return text;
-
-            const parent = node.closest('g');
-            if (parent && parent !== node) {
-                text = parent.textContent ? parent.textContent.trim() : '';
-                if (text) return text;
-            }
-
-            const textChild = node.querySelector && node.querySelector('text');
-            if (textChild) {
-                text = textChild.textContent ? textChild.textContent.trim() : '';
-                if (text) return text;
-            }
-
-            return '';
-        }
-
-        function normalizeClickId(id) {
-            if (!id) return '';
-            const raw = String(id).trim();
-            if (!raw) return '';
-            return raw;
-        }
-
-        function extractLocationIdFromText(text) {
-            if (!text) return '';
-            const cleaned = String(text)
-                .replace(/…/g, '.')
-                .replace(/[^\d._]+/g, ' ')
-                .trim();
-            const match = cleaned.match(/(\d+(?:[._]\d+)?)/);
-            return match ? match[1] : '';
-        }
-
-        function resolveDefaultSublocation(id) {
-            if (!id || id.includes('.') || id.includes('_') || !Array.isArray(mapData.locations)) return id;
-            const normalized = String(id).trim();
-            const candidates = mapData.locations
-                .map(loc => String(loc.location_code ?? loc.id ?? loc.ID ?? loc.location_id ?? loc.code ?? '').trim())
-                .filter(code => code.startsWith(`${normalized}.`));
-            if (candidates.includes(`${normalized}.1`)) return `${normalized}.1`;
-            return candidates.length > 0 ? candidates[0] : id;
-        }
-
-        const elements = svgDoc.querySelectorAll("rect, path, polygon, circle, text, foreignObject, div");
-
-        elements.forEach(el => {
-            el.style.cursor = "pointer";
-            el.addEventListener("click", function (event) {
-                event.stopPropagation();
-
-                let target = event.target;
-                let textFound = extractClickText(target);
-                let normalizedText = normalizeText(textFound);
-                let buildingId = null;
-
-                if (normalizedText && locationNameToCode[normalizedText]) {
-                    buildingId = locationNameToCode[normalizedText];
-                }
-
-                if (!buildingId && normalizedText && nameToIdMap[normalizedText]) {
-                    buildingId = nameToIdMap[normalizedText];
-                }
-
-                if (!buildingId) {
-                    const elementId = target.id || target.getAttribute && target.getAttribute('id') || '';
-                    const normalizedId = normalizeClickId(elementId);
-                    if (normalizedId) {
-                        buildingId = normalizedId;
-                    }
-                }
-
-                if (!buildingId) {
-                    const extractedId = extractLocationIdFromText(textFound);
-                    if (extractedId) {
-                        buildingId = normalizeClickId(extractedId);
-                    }
-                }
-
-                if (buildingId) {
-                    buildingId = resolveDefaultSublocation(buildingId);
-                    console.log("-------------------");
-                    console.log(`🎯 Bạn đã click vào khu vực: ${textFound} (ID: ${buildingId})`);
-                    showBuildingImages(buildingId);
-                }
-            });
-        });
-    });
-
-    function showBuildingImages(num) {
-        const modal = document.getElementById('image-modal');
-        const iframe = document.getElementById('modal-iframe');
-
-        iframe.src = `chi-tiet-tim-duong.html?id=${num}`;
-        modal.style.display = 'flex';
-    }
-
-    function closeModal() {
-        const modal = document.getElementById('image-modal');
-        const iframe = document.getElementById('modal-iframe');
-
-        modal.style.display = 'none';
-        iframe.src = '';
-    }
-    </script>
-    
-    <div id="image-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(3px);">
-        <div style="position: relative; width: 90%; max-width: 900px; height: 85%; background: #000; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden;">
-            <button onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; z-index: 1000; width: 40px; height: 40px; border-radius: 50%; background: #ff4757; color: white; border: none; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center;">&times;</button>
-            <iframe id="modal-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
-        </div>
-    </div>
+    <script type="module" src="../../js/controllers/ban-do/tim-duong/tim-duong.js"></script>
 </body>
 
 </html>

@@ -28,7 +28,7 @@ async function initializeActivityAdmin() {
 async function loadNodesData() {
     try {
         console.log('Đang tải dữ liệu tòa nhà...');
-        const response = await fetch('http://localhost:3000/api/map-data');
+        const response = await fetch(API_ORIGIN + '/api/map-data');
         console.log('Response status:', response.status);
         
         if (!response.ok) {
@@ -73,7 +73,7 @@ function populateToaDropdown() {
 async function loadActivityData() {
     try {
         console.log('Đang tải dữ liệu hoạt động từ API...');
-        const response = await fetch('http://localhost:3000/api/activities');
+        const response = await fetch(API_ORIGIN + '/api/activities');
         console.log('Response status:', response.status);
         
         if (!response.ok) {
@@ -91,7 +91,7 @@ async function loadActivityData() {
         console.error('Lỗi tải dữ liệu hoạt động:', error);
         const tbody = document.getElementById('activity-table-body');
         if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 20px; color: red;">Lỗi: ${error.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 20px; color: var(--danger);">Lỗi: ${error.message}</td></tr>`;
         }
     }
 }
@@ -116,7 +116,7 @@ function displayActivityTable() {
             <td>${activity.Phong || ''}</td>
             <td>${activity.tenToa || ''}</td>
             <td>
-                <button onclick="openEditModal('${activity.MHD}')" style="padding: 5px 10px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 5px;">
+                <button onclick="openEditModal('${activity.MHD}')" class="btn-edit" aria-label="Sửa">
                     <i class="fas fa-edit"></i>
                 </button>
             </td>
@@ -129,7 +129,7 @@ function displayActivityTable() {
  */
 async function openEditModal(mhd) {
     try {
-        const response = await fetch(`http://localhost:3000/api/activities/${mhd}`);
+        const response = await fetch(`${API_ORIGIN}/api/activities/${mhd}`);
         const data = await response.json();
         const activity = data.activity;
 
@@ -229,15 +229,15 @@ async function saveActivity(event) {
             formData.append('Anh', selectedImageFile);
         }
 
-        let url = 'http://localhost:3000/api/activities';
+        let url = API_ORIGIN + '/api/activities';
         let method = 'POST';
 
         if (currentEditId) {
-            url = `http://localhost:3000/api/activities/${currentEditId}`;
+            url = `${API_ORIGIN}/api/activities/${currentEditId}`;
             method = 'PUT';
         }
 
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
             method: method,
             body: formData
         });
@@ -268,7 +268,7 @@ async function deleteActivity() {
     }
 
     try {
-        const response = await fetch(`http://localhost:3000/api/activities/${currentEditId}`, {
+        const response = await apiFetch(`${API_ORIGIN}/api/activities/${currentEditId}`, {
             method: 'DELETE'
         });
 
@@ -298,16 +298,16 @@ function setupImageUpload() {
 
     dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        dropZone.style.background = '#e8f5e9';
+        dropZone.classList.add('is-over');
     });
 
     dropZone.addEventListener('dragleave', () => {
-        dropZone.style.background = '#f9f9f9';
+        dropZone.classList.remove('is-over');
     });
 
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dropZone.style.background = '#f9f9f9';
+        dropZone.classList.remove('is-over');
         const files = e.dataTransfer.files;
         if (files.length > 0) {
             handleImageSelect(files[0]);
@@ -377,7 +377,7 @@ function setupSearch() {
                 <td>${activity.Phong || ''}</td>
                 <td>${activity.tenToa || ''}</td>
                 <td>
-                    <button onclick="openEditModal(${activity.id})" style="padding: 5px 10px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; margin-right: 5px;">
+                    <button onclick="openEditModal('${activity.MHD}')" class="btn-edit" aria-label="Sửa">
                         <i class="fas fa-edit"></i>
                     </button>
                 </td>

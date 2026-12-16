@@ -92,18 +92,6 @@ async function getNewsById(id) {
     }
 }
 
-async function getAccounts() {
-    try {
-        const [accounts] = await pool.query(
-            `SELECT * FROM accounts`
-        );
-        return accounts;
-    } catch (error) {
-        console.error("Lỗi khi truy vấn bảng accounts: ", error);
-        throw error;
-    }
-}
-
 // Tự động xác định node_id từ bảng Nodes bằng cách đối chiếu tên tòa nhà (building) với trường name của Nodes.
 // Nếu có nhiều node trùng tên, ưu tiên id kết thúc bằng '.1'.
 async function resolveNodeId(building) {
@@ -442,8 +430,7 @@ module.exports = {
     getMapData, 
     getLocationByCode,
     getNewsData, 
-    getNewsById, 
-    getAccounts,
+    getNewsById,
     getActivityData,
     getActivityById,
     addActivity,

@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = `${API_ORIGIN}/api`; // khai báo địa chỉ trong js/common.js
 let allLocations = []; // Biến lưu trữ cục bộ để truy xuất dữ liệu khi nhấn "Sửa"
 let selectedImageFile = null;
 let isImageRemoved = false; // Theo dõi việc xóa ảnh hiện tại
@@ -8,13 +8,7 @@ let pendingChanges = []; // Danh sách thay đổi đang chờ lưu
 
 document.addEventListener('DOMContentLoaded', async function () {
     // Kiểm tra quyền truy cập (Người dùng phải đăng nhập và là admin_web)
-    const user = JSON.parse(localStorage.getItem('hvnh_current_user'));
-    if (!user || user.acc_type !== 'admin_web') {
-        alert('Chỉ tài khoản admin_web mới được phép truy cập trang quản trị.');
-        localStorage.removeItem('hvnh_current_user');
-        window.location.href = '../dangnhap.html';
-        return;
-    }
+    await requireAdminPage();
 
     await loadLocationList();
     initImageUpload();
@@ -56,24 +50,97 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (confirmModal) confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirmModal(); });
 });
 
+/* ========================================================
+   LƯU THAY ĐỔI
+   Ẩn/hiện, đổi thứ tự và xóa được ghi vào danh sách chờ (pendingChanges), chỉ gửi lên
+   server khi bấm "Lưu thay đổi". Thêm và sửa thông tin trong biểu mẫu thì lưu ngay.
+======================================================== */
+let isSaving = false;
+
 function initBatchConfirmModal() {
     if (document.getElementById('batch-confirm-modal')) return;
-    const modalHtml = `
-        <div id="batch-confirm-modal" class="admin-modal">
-            <div class="modal-content" style="max-width: 600px;">
-                <h3><i class="fas fa-list-check"></i> Xác nhận các thay đổi</h3>
-                <p>Vui lòng kiểm tra lại danh sách các thay đổi trước khi lưu lên hệ thống:</p>
+    document.body.insertAdjacentHTML('beforeend', `
+        <div id="batch-confirm-modal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="batch-title">
+            <div class="modal-content">
+                <h3 id="batch-title">Lưu các thay đổi này?</h3>
                 <div id="change-list-display" class="change-list-container"></div>
+                <p id="batch-error" class="batch-error" role="alert"></p>
                 <div class="modal-actions">
-                    <button type="button" class="btn-cancel" onclick="closeConfirmModal()">Hủy bỏ</button>
-                    <button type="button" id="btn-execute-save" class="btn-save-all" onclick="executeBatchSave()">
-                        <i class="fas fa-check-circle"></i> Xác nhận lưu tất cả
-                    </button>
+                    <button type="button" id="btn-discard" onclick="discardChanges()">Bỏ hết thay đổi</button>
+                    <button type="button" onclick="closeConfirmModal()">Để sau</button>
+                    <button type="button" id="btn-execute-save" class="btn-save-all" onclick="executeBatchSave()">Lưu</button>
                 </div>
             </div>
-        </div>`;
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
+        </div>`);
 }
+
+function renderChangeList() {
+    const meta = { DELETE: ['fa-trash', 'Xóa'], SWAP: ['fa-arrow-down-up-across-line', 'Thứ tự'], UPDATE_STATUS: ['fa-eye', 'Hiển thị'] };
+    document.getElementById('change-list-display').innerHTML = pendingChanges.map((c) => `
+        <div class="change-item"><i class="fas ${meta[c.type][0]}" aria-hidden="true"></i><span class="action-tag">${meta[c.type][1]}</span><span>${escapeHtml(c.description)}</span></div>`).join('');
+}
+
+function openConfirmChangesModal() {
+    if (!pendingChanges.length) return;
+    renderChangeList();
+    document.getElementById('batch-error').textContent = '';
+    document.getElementById('batch-confirm-modal').style.display = 'flex';
+    document.getElementById('btn-execute-save').focus();
+}
+
+function closeConfirmModal() {
+    if (!isSaving) document.getElementById('batch-confirm-modal').style.display = 'none';
+}
+
+/* Gửi lần lượt theo đúng thứ tự đã thao tác. Gặp lỗi thì dừng, giữ lại phần chưa lưu.
+   Trả về '' nếu xong hết, ngược lại là nội dung lỗi. */
+async function runPendingChanges() {
+    while (pendingChanges.length) {
+        const change = pendingChanges[0];
+        try {
+            const response = await change.execute();
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                return `Chưa lưu được "${change.description}": ${data.error || `lỗi ${response.status}`}`;
+            }
+        } catch (error) {
+            console.error('Lỗi lưu thay đổi:', error);
+            return 'Không kết nối được máy chủ. Các thay đổi trong danh sách chưa được lưu.';
+        }
+        pendingChanges.shift();
+        updateBatchBtnUI();
+    }
+    return '';
+}
+
+async function executeBatchSave() {
+    if (isSaving) return;
+    isSaving = true;
+    const buttons = document.querySelectorAll('#batch-confirm-modal button');
+    buttons.forEach((b) => { b.disabled = true; });
+    const total = pendingChanges.length;
+    const error = await runPendingChanges();
+    buttons.forEach((b) => { b.disabled = false; });
+    isSaving = false;
+    if (error) {
+        renderChangeList();
+        document.getElementById('batch-error').textContent = error;
+        return;
+    }
+    closeConfirmModal();
+    await loadLocationList();
+    showToast(`Đã lưu ${total} thay đổi`);
+}
+
+async function discardChanges() {
+    pendingChanges = [];
+    updateBatchBtnUI();
+    closeConfirmModal();
+    await loadLocationList();
+    showToast('Đã bỏ các thay đổi chưa lưu');
+}
+
+window.addEventListener('beforeunload', (e) => { if (pendingChanges.length) e.preventDefault(); });
 
 function initImageUpload() {
     const dropZone = document.getElementById('image-drop-zone');
@@ -90,12 +157,11 @@ function initImageUpload() {
 
     fileInput.onchange = (e) => handleFiles(e.target.files);
 
-    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.borderColor = '#003478'; dropZone.style.background = '#f0f4f8'; };
-    dropZone.ondragleave = (e) => { e.preventDefault(); dropZone.style.borderColor = '#ccc'; dropZone.style.background = '#f9f9f9'; };
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('is-over'); };
+    dropZone.ondragleave = (e) => { e.preventDefault(); dropZone.classList.remove('is-over'); };
     dropZone.ondrop = (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '#ccc';
-        dropZone.style.background = '#f9f9f9';
+        dropZone.classList.remove('is-over');
         handleFiles(e.dataTransfer.files);
     };
 }
@@ -165,7 +231,7 @@ async function loadLocationList() {
     } catch (error) {
         console.error("Lỗi tải danh sách:", error);
         const tableBody = document.getElementById('location-table-body');
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:red;">Lỗi kết nối Server.</td></tr>';
+        if (tableBody) tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--danger);">Lỗi kết nối Server.</td></tr>';
     }
 }
 
@@ -189,8 +255,8 @@ function renderLocationTable() {
                 groupIndex = 0; // Reset đếm khi sang tòa mới
                 html += `
                     <tr class="building-group-header">
-                        <td colspan="8" style="background-color: #eef2f7; color: #003478; font-weight: bold; padding: 12px 15px; border-left: 5px solid #003478; font-size: 15px;">
-                            <i class="fas fa-university"></i> TÒA NHÀ: ${lastBuilding || 'KHÁC'}
+                        <td colspan="8">
+                            <i class="fas fa-university"></i> ${lastBuilding || 'KHÁC'}
                         </td>
                     </tr>
                 `;
@@ -198,13 +264,13 @@ function renderLocationTable() {
 
             // Nút đổi vị trí (mũi tên lên) chỉ hiện từ địa điểm thứ 2 trở đi
             const swapBtnHtml = groupIndex > 0 ? 
-                `<button class="btn-swap-up" onclick="swapPosition('${loc.location_code}')" title="Đổi vị trí lên trên" style="background: none; border: none; color: #003478; cursor: pointer; padding: 5px;">
+                `<button class="btn-swap-up" onclick="swapPosition('${loc.location_code}')" title="Đổi vị trí lên trên">
                     <i class="fas fa-arrow-up"></i>
                 </button>` : '';
 
             html += `
                 <tr class="location-row">
-                    <td style="text-align: center; width: 50px; background: #fafafa;">${swapBtnHtml}</td>
+                    <td class="td-swap">${swapBtnHtml}</td>
                     <td><strong>${loc.location_code}</strong></td>
                     <td>${loc.building || '-'}</td>
                     <td>${loc.specific_location || '-'}</td>
@@ -285,6 +351,8 @@ function updateSelectedNodeId(buildingName) {
     }
 }
 
+const tenDiaDiem = (loc) => `${loc.specific_location || 'địa điểm'} (${loc.location_code})`;
+
 function updateSearchType(code, value, selectEl) {
     const typeValue = value === 'null' ? null : parseInt(value);
     
@@ -292,12 +360,14 @@ function updateSearchType(code, value, selectEl) {
     if (loc) loc.type = typeValue; // Cập nhật local ngay lập tức
     if (selectEl) selectEl.className = `status-select ${typeValue === 1 ? 'active' : 'hidden'}`;
 
+    const last = pendingChanges[pendingChanges.length - 1];
+    if (last && last.type === 'UPDATE_STATUS' && last.code === code) pendingChanges.pop(); // chỉ giữ lựa chọn cuối cùng
     pendingChanges.push({
         type: 'UPDATE_STATUS',
         code: code,
         value: typeValue,
-        description: `Đổi trạng thái ${code} thành ${typeValue === 1 ? 'Hiện' : 'Ẩn'}`,
-        execute: () => fetch(`${API_BASE}/locations/${code}/type`, {
+        description: `${typeValue === 1 ? 'Hiện' : 'Ẩn'} ${tenDiaDiem(loc)} ở ô tìm kiếm`,
+        execute: () => apiFetch(`${API_BASE}/locations/${code}/type`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ type: typeValue })
@@ -399,22 +469,22 @@ function swapPosition(code) {
 
     if (loc1.building !== loc2.building) return;
 
-    // Hoán đổi local
-    [allLocations[currentIndex], allLocations[currentIndex - 1]] = [loc2, loc1];
+    const description = `Đổi chỗ ${tenDiaDiem(loc1)} với ${tenDiaDiem(loc2)}`;
+    const code1 = loc1.location_code, code2 = loc2.location_code;
+
+    // Server giữ nguyên mã, chỉ đổi nội dung của hai mã. Làm đúng như vậy ở đây,
+    // nếu không khi đổi chỗ nhiều lần liên tiếp thì kết quả lưu sẽ khác với màn hình.
+    allLocations[currentIndex] = { ...loc2, location_code: code1, id: code1 };
+    allLocations[currentIndex - 1] = { ...loc1, location_code: code2, id: code2 };
     renderLocationTable();
 
     pendingChanges.push({
         type: 'SWAP',
-        code1: loc1.location_code,
-        code2: loc2.location_code,
-        description: `Đổi vị trí ${loc1.location_code} và ${loc2.location_code}`,
-        execute: () => fetch(`${API_BASE}/locations/swap`, {
+        description,
+        execute: () => apiFetch(`${API_BASE}/locations/swap`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                code1: loc1.location_code, 
-                code2: loc2.location_code 
-            })
+            body: JSON.stringify({ code1, code2 })
         })
     });
     updateBatchBtnUI();
@@ -435,6 +505,13 @@ async function saveLocation(event) {
 
     if (!code) return alert('Vui lòng nhập Mã địa điểm.');
     if (!building) return alert('Vui lòng chọn tòa nhà.');
+
+    // Biểu mẫu lưu ngay, nên phải lưu các thay đổi đang chờ trước để không ghi nhầm sang địa điểm khác
+    if (pendingChanges.length) {
+        if (!confirm(`Còn ${pendingChanges.length} thay đổi chưa lưu. Lưu các thay đổi đó trước rồi lưu địa điểm này?`)) return;
+        const error = await runPendingChanges();
+        if (error) return alert(error);
+    }
 
     const formData = new FormData();
     formData.append('building', building);
@@ -465,7 +542,7 @@ async function saveLocation(event) {
     }
 
     try {
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
             method: method,
             body: formData // Gửi formData thay vì JSON
         });
@@ -481,35 +558,27 @@ async function saveLocation(event) {
     } catch (error) {
         console.error("Lỗi API:", error);
         alert("Không thể kết nối đến máy chủ.");
-    } finally {
-        if (submitBtn) submitBtn.disabled = false;
     }
 }
 
 // Hàm xử lý xóa địa điểm
 async function deleteLocation() {
-    const elCode = document.getElementById('edit-location-code');
-    const code = elCode?.value;
-    if (!code) return;
+    const code = editingOriginalCode; // không lấy từ ô nhập vì ô đó có thể đã bị sửa
+    const loc = allLocations.find(l => l.location_code === code);
+    if (!loc) return;
 
-    if (!confirm(`Bạn có chắc chắn muốn xóa địa điểm ${code}? Hành động này không thể hoàn tác.`)) {
-        return;
-    }
-
-    // Xóa local
-    allLocations = allLocations.filter(l => l.location_code !== code);
-    
+    allLocations = allLocations.filter(l => l !== loc);
     pendingChanges.push({
         type: 'DELETE',
         code: code,
-        description: `Xóa địa điểm: ${code}`,
-        execute: () => fetch(`${API_BASE}/locations/${code}`, { method: 'DELETE' })
+        description: `Xóa ${tenDiaDiem(loc)}`,
+        execute: () => apiFetch(`${API_BASE}/locations/${encodeURIComponent(code)}`, { method: 'DELETE' })
     });
 
     renderLocationTable();
     updateBatchBtnUI();
     closeEditModal();
-    showToast("Đã ghi nhận yêu cầu xóa");
+    showToast('Đã đánh dấu xóa. Bấm "Lưu thay đổi" để xóa hẳn.');
 }
 
 function showToast(message) {
@@ -594,17 +663,17 @@ if (adminSearchInput && adminSearchResults) {
                     
                     const li = document.createElement('li');
                     li.style.padding = '12px 15px';
-                    li.style.borderBottom = '1px solid #eee';
+                    li.style.borderBottom = '1px solid var(--line)';
                     li.style.cursor = 'pointer';
                     li.style.display = 'flex';
                     li.style.alignItems = 'center';
-                    li.style.color = '#333';
+                    li.style.color = 'var(--text)';
                     
                     li.innerHTML = `
-                        <i class="fas fa-map-marker-alt" style="color: #e74c3c; margin-right: 12px; font-size: 16px;"></i>
+                        <i class="fas fa-map-marker-alt" style="color: var(--accent-text); margin-right: 12px;"></i>
                         <div>
                             <div style="font-weight: bold;">${originalName}</div>
-                            <div style="font-size: 12px; color: #666;">Tòa nhà: ${originalBuilding}</div>
+                            <div style="font-size: 13px; color: var(--text-2);">Tòa nhà: ${originalBuilding}</div>
                         </div>
                     `;
                     
@@ -625,8 +694,8 @@ if (adminSearchInput && adminSearchResults) {
                     };
                     
                     // Hiệu ứng hover
-                    li.onmouseover = () => li.style.background = '#f9f9f9';
-                    li.onmouseout = () => li.style.background = 'white';
+                    li.onmouseover = () => li.style.background = 'var(--surface-2)';
+                    li.onmouseout = () => li.style.background = 'none';
 
                     adminSearchResults.appendChild(li);
                 }
@@ -639,7 +708,7 @@ if (adminSearchInput && adminSearchResults) {
         if (foundAny) {
             adminSearchResults.style.display = 'block';
         } else {
-            adminSearchResults.innerHTML = '<li style="padding: 15px; color: #999; text-align: center;">Không tìm thấy địa điểm nào phù hợp</li>';
+            adminSearchResults.innerHTML = '<li style="padding: 15px; color: var(--text-2); text-align: center;">Không tìm thấy địa điểm nào phù hợp</li>';
             adminSearchResults.style.display = 'block';
         }
     });
