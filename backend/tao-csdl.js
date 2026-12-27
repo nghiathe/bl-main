@@ -12,6 +12,7 @@ const mysql = require('mysql2/promise');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
 const { DB_HOST = 'localhost', DB_USER, DB_PASS, DB_NAME } = process.env;
+const CONG = Number(process.env.DB_PORT) || 3306;
 const TOI_THIEU = 10;
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
@@ -101,7 +102,7 @@ async function luuQuanTri(db, { ten, mk }) {
     console.log(`Đã lưu tài khoản quản trị "${ten}".`);
 }
 
-const noiBangApp = () => mysql.createConnection({ host: DB_HOST, user: DB_USER, password: DB_PASS, database: DB_NAME });
+const noiBangApp = () => mysql.createConnection({ host: DB_HOST, port: CONG, user: DB_USER, password: DB_PASS, database: DB_NAME });
 
 async function main() {
     if (!DB_USER || !DB_PASS || !DB_NAME) throw new Error('Thiếu DB_USER, DB_PASS hoặc DB_NAME trong file .env');
@@ -113,8 +114,8 @@ async function main() {
     }
 
     const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../frontend/data/map-data.json'), 'utf8'));
-    const mkRoot = await hoi('Mật khẩu root MySQL của máy chủ này (gõ sẽ không hiện): ', true);
-    const root = await mysql.createConnection({ host: DB_HOST, user: 'root', password: mkRoot, charset: 'utf8mb4', allowPublicKeyRetrieval: true });
+    const mkRoot = process.env.DB_ROOT_PASS || await hoi('Mật khẩu root MySQL của máy chủ này (gõ sẽ không hiện): ', true);
+    const root = await mysql.createConnection({ host: DB_HOST, port: CONG, user: 'root', password: mkRoot, charset: 'utf8mb4', allowPublicKeyRetrieval: true });
     let vuaTao = false;
     try {
         const [co] = await root.query('SELECT 1 FROM information_schema.schemata WHERE schema_name = ?', [DB_NAME]);

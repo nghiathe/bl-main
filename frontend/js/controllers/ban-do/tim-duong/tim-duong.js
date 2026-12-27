@@ -58,7 +58,7 @@ function dungDanhSach() {
         return p && { ...l, place: p, tim: bo(`${l.name} ${l.building}`) };
     }).filter(Boolean);
 }
-const moTaTang = (p) => { const k = p.khoi; return k?.tang && p.name !== 'Nhà sách' ? (k.caoBang ? `1 tầng, trần cao bằng nhà ${k.caoBang} tầng` : `${k.tang} tầng`) : p.name === 'Nhà sách' ? 'Tầng 1, tòa D6' : ''; };
+const moTaTang = (p) => { const k = p.khoi; return k?.moTa ? k.moTa : k?.tang && p.name !== 'Nhà sách' ? (k.caoBang ? `1 tầng, trần cao bằng nhà ${k.caoBang} tầng` : `${k.tang} tầng`) : p.name === 'Nhà sách' ? 'Tầng 1, tòa D6' : ''; };
 const tenCua = (c) => (c ? (c.room ? c.room.name : c.place.name) : '');
 
 /* =================== 2. Ô CHỌN ĐIỂM =================== */
@@ -149,10 +149,12 @@ function veKetQua() {
 /* =================== 4. ĐI THỬ THEO VIDEO =================== */
 const video = $('guideVideo');
 const di = { on: false, seg: 0, speed: 1, sound: true, bao: -1, ao: null, giay: 8, daQua: 0, cache: new Map() };
-const tenVideo = (i) => `${MEDIA}${path[i]}_${path[i + 1]}.mp4`;
+/* đường vào nhà E3 chưa quay nên mượn video của C2; có F19_32.mp4 và 32_F19.mp4 rồi thì xóa dòng tương ứng */
+const VIDEO_MUON = { 'F19_32': 'F19_14.1', '32_F19': '14.1_F19' };
+const tenVideo = (i) => { const v = `${path[i]}_${path[i + 1]}`; return `${MEDIA}${VIDEO_MUON[v] || v}.mp4`; };
 
 /* vài file mp3 đặt tên khác tên địa điểm trong database */
-const TEN_AM_THANH = { 'Cổng ngoài': 'cổng ngoài', 'Sân pickleball': 'Sân pickeball', 'Tòa thực hành B2': 'Tòa B2', 'Văn phòng đoàn A3': 'Văn phòng đoàn' };
+const TEN_AM_THANH = { 'Cổng ngoài': 'cổng ngoài', 'Sân pickleball': 'Sân pickeball', 'Tòa thực hành B2': 'Tòa B2' };
 function doc(file) { // chỉ giữ một âm thanh tại một thời điểm
     if (!di.sound) return null; di.ao?.pause(); const a = di.ao = new Audio(encodeURI(MEDIA + file)); a.play().catch(() => {}); return a;
 }

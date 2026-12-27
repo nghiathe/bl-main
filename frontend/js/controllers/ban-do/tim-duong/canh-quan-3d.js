@@ -3,7 +3,7 @@
    MÔ TẢ: Mặt đất, đường, sân, cây xanh, cổng, bãi xe và nhà dân xung quanh.
    ================================================================= */
 import * as THREE from 'three';
-import { toWorld, KHU_VUC } from '../../../data/khuon-vien.js';
+import { toWorld, KHU_VUC, TOA_NHA } from '../../../data/khuon-vien.js';
 import { Geo, textPlane } from './toa-nha-3d.js';
 
 /* Số ngẫu nhiên cố định để cây cối luôn đứng yên một chỗ giữa các lần tải */
@@ -34,6 +34,10 @@ export function dungCanhQuan(mats) {
     const BAI = [[160, 161, 160, 160], [240, 361, 80, 200], [40, 481, 200, 40], [40, 361, 40, 120], [0, 561, 190, 40], [120, 601, 80, 200],
         [800, 261, 320, 60], [960, 221, 160, 40], [840, 521, 160, 40], [840, 761, 80, 60], [800, 761, 40, 120]];
     BAI.forEach((r) => pad(g, r, 0.09, PAVE));
+    /* hai sân bên hông hội trường D1, chừa lối đi vào cửa */
+    [[374, 417, 70, 22], [374, 476, 70, 82], [726, 417, 70, 22], [726, 476, 70, 82]].forEach((r) => pad(g, r, 0.09, PAVE));
+    const SAN_D1 = [[392, 500, 1.35], [428, 528, 1.15], [396, 545, 1], [404, 428, 0.9], [778, 500, 1.35], [742, 528, 1.15], [774, 545, 1], [766, 428, 0.9]];
+    SAN_D1.forEach(([x, y]) => { pad(g, [x - 9, y - 9, 18, 18], 0.3, '#a5543f'); pad(g, [x - 7, y - 7, 14, 14], 0.36, GRASS); });
     /* vạch tim đường trục cổng ngoài - cổng trong */
     for (let y = 1120; y < 1680; y += 36) { pad(g, [455, y, 3, 18], 0.075, '#f3f1ea'); pad(g, [702, y, 3, 18], 0.075, '#f3f1ea'); }
 
@@ -122,15 +126,18 @@ export function dungCanhQuan(mats) {
     }
 
     /* ----- Nhà dân quanh trường (chỉ là khối nền, không bấm được) ----- */
+    // ô nào trùng với một tòa nhà của trường (như E3) thì bỏ trống; vẫn quay số ngẫu nhiên để các nhà còn lại giữ nguyên
+    const boQua = new Geo(), trung = (x, y) => TOA_NHA.some(({ rect: [a, b, w, d] }) => x > a && x < a + w && y > b && y < b + d);
     const dan = (x, y, w, d, hmin, hmax) => {
         const nx = Math.max(1, Math.round(w / 42)), ny = Math.max(1, Math.round(d / 46)), bw = w / nx, bd = d / ny;
         for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
             if (rnd() < 0.08) continue;
+            const k = trung(x + bw * (i + 0.5), y + bd * (j + 0.5)) ? boQua : g;
             const h = (hmin + Math.floor(rnd() * (hmax - hmin + 1))) * 1.25, [cx, cz] = W(x + bw * (i + 0.5), y + bd * (j + 0.5));
             const c = ['#efe9df', '#ebe4d9', '#f1ece4', '#e8e1d6', '#ede6da'][Math.floor(rnd() * 5)], ww = bw / 10 - 0.35, dd = bd / 10 - 0.35;
-            g.box(cx, 0, cz, ww, h, dd, c); g.box(cx, h, cz, ww + 0.15, 0.14, dd + 0.15, '#f6f1e8');
-            if (rnd() < 0.5) g.box(cx - ww * 0.2, h + 0.14, cz, ww * 0.45, 0.9, dd * 0.5, '#eee7dc');
-            if (rnd() < 0.25) g.cyl(cx + ww * 0.25, h + 0.14, cz + dd * 0.2, 0.42, 0.8, '#dfe3e4', 8);
+            k.box(cx, 0, cz, ww, h, dd, c); k.box(cx, h, cz, ww + 0.15, 0.14, dd + 0.15, '#f6f1e8');
+            if (rnd() < 0.5) k.box(cx - ww * 0.2, h + 0.14, cz, ww * 0.45, 0.9, dd * 0.5, '#eee7dc');
+            if (rnd() < 0.25) k.cyl(cx + ww * 0.25, h + 0.14, cz + dd * 0.2, 0.42, 0.8, '#dfe3e4', 8);
         }
     };
     dan(4, 966, 230, 70, 1, 2); dan(4, 1046, 230, 130, 1, 3); dan(4, 1238, 182, 516, 1, 3); dan(194, 1406, 200, 348, 1, 3);
@@ -152,7 +159,9 @@ export function dungCanhQuan(mats) {
     // cau vua trước A1, quanh D1 và sân trong
     for (const x of [395, 435, 478, 722, 765, 805]) co.push([x, 985, 1.5]);
     for (const x of [512, 688]) co.push([x, 992, 1.6]);
-    hang(co, 400, 572, 770, 572, 7, 0.95); hang(co, 455, 170, 455, 310, 2, 1); hang(co, 666, 170, 666, 310, 2, 1); rai(co, [390, 620, 380, 30], 3, 1, 1.2); rai(co, [330, 130, 420, 4], 4, 0.9, 1.1);
+    hang(co, 400, 572, 770, 572, 7, 0.95);
+    co.slice(-7).forEach((c) => { if (Math.abs(c[0] - 585) < 80) { c[1] = 618; if (Math.abs(c[0] - 585) < 20) c[0] = 622; } }); // trước bậc thềm D1 thì trồng lùi vào vườn
+    hang(co, 455, 170, 455, 310, 2, 1); hang(co, 666, 170, 666, 310, 2, 1); rai(co, [390, 620, 380, 30], 3, 1, 1.2); rai(co, [330, 130, 420, 4], 4, 0.9, 1.1);
     for (let y = 1150; y < 1350; y += 42) bui.push([580, y, 1.7]);
     for (let y = 1440; y < 1630; y += 42) bui.push([580, y, 1.7]);
     hang(bui, 370, 972, 520, 972, 8, 0.7); hang(bui, 680, 972, 832, 972, 8, 0.7); hang(bui, 380, 605, 560, 605, 12, 0.5); hang(bui, 606, 605, 790, 605, 12, 0.5); hang(bui, 545, 660, 545, 700, 0, 0.5);
@@ -197,6 +206,8 @@ export function dungCanhQuan(mats) {
     const bc = ['#c8372f', '#2f4f8f', '#e9e9e6', '#4a4f55', '#8a2f3a', '#dfe3e6', '#36597a'].map((c) => new THREE.Color(c));
     xe.forEach(([px, py, r], k) => { const [x, z] = W(px, py); o.position.set(x, 0.1, z); o.rotation.set(0, r + (rnd() - 0.5) * 0.16, 0); o.scale.setScalar(0.95); o.updateMatrix(); bm.setMatrixAt(k, o.matrix); bm.setColorAt(k, bc[Math.floor(rnd() * bc.length)]); });
     bm.castShadow = true; bm.frustumCulled = false; root.add(bm);
+
+    inst(tree.build(), mats.plant, SAN_D1, 0.3, (k) => tints[k % 4]);
 
     /* ----- Vùng bấm cho cổng, sân, khuôn viên, trạm xe ----- */
     const zones = KHU_VUC.map((k) => {

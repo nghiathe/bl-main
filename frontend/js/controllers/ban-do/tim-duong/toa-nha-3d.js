@@ -294,22 +294,41 @@ const DUNG = {
     C2(b, r, n) { kytuc(b, r, n, 'C2', ['w', 'e']); },
     C3(b, r, n) { kytuc(b, r, n, 'C3', ['e', 'w']); },
     C4(b, r, n) { kytuc(b, r, n, 'C4', ['e'], '#f4f4f1'); },
+    /* Hội trường D1 hình chữ T: dãy ngang phía bắc, khối hội trường nhô về phía nam, hai bên là sân mở */
     D1(b, r, n) {
-        const o = { wall: '#f0dfca', trim: '#fffaf0', band: '#e2cbb0', plinth: '#74362e', roof: '#d9cdbd', rail: '#fff8ec', colm: '#ecd8bf', door: '#5b3a30', bay: 3 };
-        const t = 5.2, m0 = r.x0 + 13.5, m1 = r.x1 - 13.5;
-        // hai dãy bắc - nam, khối hội trường ở giữa, hai sân trong mở ra đông và tây
-        part(b, sub(r.x0, r.z0, r.x1, r.z0 + t), n, { ...o, faces: { n: 'win', s: 'win', e: 'win', w: 'win' } });
-        part(b, sub(r.x0, r.z1 - t, r.x1, r.z1), n, { ...o, faces: { n: 'win', s: 'corr', e: 'win', w: 'win' } });
-        part(b, sub(m0, r.z0 + t, m1, r.z1 - t), n, { ...o, faces: { e: 'win', w: 'win' }, ph: 0.2 });
-        const R = b.roofAt(n);
-        R.W.box(r.cx, 0.1, r.cz, m1 - m0 - 1.5, 1.8, 10.5, '#e6d3bb'); R.W.box(r.cx, 1.9, r.cz, m1 - m0 - 0.9, 0.2, 11, '#b9a692');
-        for (const x of [r.x0 + 2.6, r.x1 - 2.6]) { // tháp góc mặt nam
-            const p = sub(x - 2.9, r.z1 - 5.4, x + 2.9, r.z1 + 0.5);
-            part(b, p, n, { ...o, faces: { s: 'win', e: 'win', w: 'win' }, bay: 5, ww: 0.25, ph: 1.1 });
+        const DO = '#74362e', KEM = '#f0dfca';
+        const o = { wall: KEM, trim: '#fffaf0', band: '#e2cbb0', plinth: DO, roof: '#d9cdbd', rail: '#fff8ec', colm: '#f4e6d3', door: '#5b3a30', bay: 3, eave: 0.35, ph: 0.4 };
+        const t = 5.2, m0 = r.cx - 13.6, m1 = r.cx + 13.6, thap = 6.05;
+        const bac = sub(r.x0, r.z0, r.x1, r.z0 + t), ht = sub(m0, r.z0 + t, m1, r.z1), g = b.floor(0).W, R = b.roofAt(n).W;
+        part(b, bac, n, { ...o, faces: { n: 'win', s: 'corr', e: 'win', w: 'win' } });
+        part(b, ht, n, { ...o, faces: { s: 'corr', e: 'corr', w: 'corr' } });
+        // mái khán phòng cao hơn xung quanh
+        R.box(ht.cx, 0.1, ht.cz - 0.8, 15, 1.5, 9, '#e6d3bb'); R.box(ht.cx, 1.6, ht.cz - 0.8, 15.6, 0.2, 9.6, '#b9a692');
+        // hai tháp góc mặt nam, trên cùng có tầng áp mái nhỏ
+        for (const k of [-1, 1]) {
+            const p = k < 0 ? sub(m0 - 0.35, r.z1 - 5, m0 + thap, r.z1 + 0.4) : sub(m1 - thap, r.z1 - 5, m1 + 0.35, r.z1 + 0.4), x = p.cx + k * 0.4, z = p.cz + 0.2;
+            part(b, p, n, { ...o, faces: { s: 'win', [k < 0 ? 'w' : 'e']: 'win' }, bay: 6, ww: 0.24 });
+            R.box(x, 0.16, z, 4.6, 1.5, 4, KEM); R.box(x, 1.66, z, 5, 0.2, 4.4, '#d9cdbd');
+            R.box(x, 0.5, z + 2, 1.1, 0.95, 0.1, '#fffaf0'); R.box(x, 0.6, z + 2.05, 0.8, 0.72, 0.1, GLASS_D);
         }
-        portico(b.floor(0).W, r, 's', r.w / 2, 10, 2.2, FH - 0.1, { colm: '#fff4e2', top: '#f7e9d6', n: 5 });
-        b.sign('D1', 1.2, 's', r.cx - 9, FH * 1 + 1.5, r.z1 + 0.3);
-        b.sign('HỘI TRƯỜNG D1', 0.75, 's', r.cx, FH + 0.12, r.z1 + 2.5);
+        // cửa gỗ đỏ: hai cửa hông mở ra hai sân, cửa chính ở mặt nam
+        const cua = (s, u, w) => {
+            const f = side(ht, s);
+            f.put(g, u, -DEPTH + 0.05, 0.35, 2.5, FH - 0.55, 0.1, KEM); f.put(g, u, -DEPTH + 0.13, 0.35, w, 1.6, 0.08, '#7d2a26');
+        };
+        const uCua = 4.44; // ngang với đường đi vào từ hai phía
+        cua('w', uCua, 1.5); cua('e', ht.d - uCua, 1.5); cua('s', ht.w / 2, 2.2);
+        for (const [s, u] of [['w', uCua], ['e', ht.d - uCua]]) {
+            const f = side(ht, s), B = ht.d / 5;
+            f.put(g, u, 0.45, 0, 2.7, 0.3, 0.9, DO); f.put(g, u, 1.05, 0, 3, 0.15, 0.4, DO);
+            for (let k = 0; k < 5; k++) { const v = B * (k + 0.5); if (Math.abs(v - u) > 1) f.put(g, v, -0.06, 0.35, B, 0.7, 0.14, '#fff8ec'); } // lan can tầng 1
+        }
+        const f = side(ht, 's');
+        for (let k = 0; k < 4; k++) f.put(g, ht.w / 2, 0.55 + k * 0.32, 0, ht.w - thap * 2, 0.36 - k * 0.09, 0.32, k % 2 ? '#8a463c' : DO);
+        b.sign('D1', 1.1, 's', m0 + thap - 1.1, FH + 0.75, r.z1 + 0.6);
+        b.sign('HỘI TRƯỜNG D1', 1, 's', r.cx, n * FH + 1.05, r.z1 + 0.42);
+        b.sign('D1', 1.4, 'w', r.x0 - 0.2, FH + 0.9, bac.cz);
+        b.sign('D1', 1.4, 'e', r.x1 + 0.2, FH + 0.9, bac.cz);
     },
     D2(b, r, n) {
         const o = { wall: '#e8ecef', base: '#565c63', baseFloors: 2, trim: '#f6f8f9', band: '#c4ced6', faces: { e: 'strip', w: 'strip', n: 'win', s: 'strip' }, bay: 2.2, roof: '#b7bfc6', inset: 1.4 };
@@ -397,6 +416,17 @@ const DUNG = {
             g.add(new THREE.CylinderGeometry(2.05, 2.05, 0.75, 24, 1, true), '#f7f7f4', new THREE.Matrix4().makeRotationZ(0.12).setPosition(x, FH - 0.2, z));
             g.add(new THREE.CylinderGeometry(2.05, 2.05, 0.14, 24), '#dfe3e5', new THREE.Matrix4().makeRotationZ(0.12).setPosition(x, FH - 0.5, z));
         }
+    },
+    /* Văn phòng đoàn: nhà 2 tầng cuối sân C1 - C2, mặt chính quay ra sân (bắc), cùng màu với C2 */
+    E3(b, r, n) {
+        const o = { wall: '#eceae3', trim: '#ffffff', band: '#cfd3d5', colm: '#98a0a8', rail: '#98a0a8', slab: '#fbfbf8', door: '#3c454d', roof: '#c3c8cb', parapet: '#98a0a8' };
+        const g = r.x0 + 3.2; // góc tây có ban công lan can xám
+        part(b, sub(g, r.z0, r.x1, r.z1), n, { ...o, faces: { n: 'win', e: 'win', s: 'win' }, bay: 2.6, tank: 2 });
+        part(b, sub(r.x0, r.z0, g, r.z1), n, { ...o, faces: { n: 'corr', w: 'win' }, bay: 3.2 });
+        const f = side(r, 'n'), u = r.x1 - (g + r.x1) / 2;
+        f.put(b.floor(0).W, u, 0.12, 0, 1.7, FH * 0.8, 0.2, '#fbfbf8'); f.put(b.floor(0).W, u, 0.24, 0, 1.3, FH * 0.72, 0.06, '#3c454d');
+        f.put(b.floor(0).W, u, 0.6, FH - 0.32, 3, 0.16, 1.2, '#98a0a8', true);
+        b.sign('E3', 1.5, 'n', (g + r.x1) / 2, FH + 1.22, r.z0 - 0.24, '#2746a8', '#f7f7f4');
     },
     GYM(b, r) {
         part(b, r, 1, { wall: '#b4bdc4', trim: '#fff', faces: { e: 'metal', s: 'metal', n: 'metal' }, ph: 0, eave: 0.3, roof: '#98a3ab' });
